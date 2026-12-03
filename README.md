@@ -1,5 +1,3 @@
-# soc-splunk-cti-homelab
-SOC Home Lab: Attack simulation, Splunk detection, MITRE ATT&amp;CK mapping &amp; CTI/OSINT analysis.
 # SOC + OSINT + CTI Home Lab
 
 This project documents a home-built Security Operations Center (SOC) and Cyber Threat Intelligence (CTI) lab designed to simulate real-world attacks, collect endpoint telemetry in Splunk, map adversary behavior to MITRE ATT&CK, and contextualize findings with open-source threat intelligence.
@@ -17,30 +15,41 @@ The environment runs on VMware Workstation inside an isolated host-only network 
 
 ---
 
-## Scenario 1: SMB Password Guessing
+## Scenario 1: SMB Enumeration & Password Guessing
 
 ### Action & Detection
 
-To simulate an external or internal adversary attempting to compromise a local privileged account, a dictionary-based password guessing attack was launched from the Kali machine against the SMB service (port 445) on `Win10-1`. Using `NetExec` (`nxc`) with local authentication and the `rockyou.txt` wordlist, the attack generated a rapid burst of failed logon attempts against the built-in `Administrator` account.
+To simulate an attacker probing an internal workstation with weak endpoint hardening, the engagement began with service discovery from the Kali machine against `Win10-1` (`192.168.10.100`). Running an `nmap` version scan identified open RPC (`135/TCP`), NetBIOS (`139/TCP`), and SMB (`445/TCP`) services, confirming an exposed authentication surface.
 
 ```bash
-nxc smb 192.168.10.100 -u Administrator -p /usr/share/wordlists/rockyou.txt --local-auth --timeout 30 --ignore-pw-decoding
+nmap -sV 192.168.10.100
 ```
 
-<!-- Add screenshot: Kali terminal showing the running nxc attack -->
+[screenshots/s1-01-kali-nmap.jpg]
 
-On the defensive side, each failed SMB authentication attempt triggers Windows Security **Event ID 4625** (`An account failed to log on`) with `Logon Type 3` (Network logon). Running an aggregation query in Splunk isolates the spike in failed attempts, linking the targeted `Administrator` account on `Win10-1` directly back to the attacking source IP (`192.168.10.50`).
+Next, targeting the exposed SMB service, a dictionary-based password guessing attack was executed against a local privileged support account (`helpdesk`) that lacked account lockout enforcement and relied on a common leaked password. To simulate a realistic online SMB attack without overwhelming the service with offline-scale wordlists, the top 5,000 passwords from `rockyou.txt` were extracted and passed to `NetExec` (`nxc`) using local authentication. After generating a burst of failed logon attempts, the attack successfully compromised the account.
+
+```bash
+head -n 5000 /usr/share/wordlists/rockyou.txt > /tmp/rockyou_5k.txt
+nxc smb 192.168.10.100 -u helpdesk -p /tmp/rockyou_5k.txt --local-auth --timeout 5 --ignore-pw-decoding
+```
+
+[screenshots/s1-02-kali-nxc-start.jpg]
+
+[screenshots/s1-03-kali-nxc-success-hd.jpg]
+
+On the defensive side, each failed SMB attempt triggers Windows Security **Event ID 4625** (`An account failed to log on`) with `Logon Type 3` (Network logon), followed by **Event ID 4624** (`An account was successfully logged on`) once the valid password is guessed. Correlating both event IDs in Splunk immediately surfaces the brute-force burst and pinpoints the exact moment of compromise back to the attacking host (`192.168.10.50`).
 
 ```spl
-index=* EventCode=4625 ComputerName="Win10-1*"
-| stats count by ComputerName, TargetUserName, IpAddress
+index=* (EventCode=4625 OR EventCode=4624) ComputerName="Win10-1*"
+| stats count by EventCode, ComputerName, TargetUserName, IpAddress
 ```
 
-<!-- Add screenshot: Splunk stats output for EventCode=4625 -->
+<!-- Add screenshot: screenshots/s1-04-splunk-4625-4624.png -->
 
 ### MITRE ATT&CK Mapping
 
-This activity maps to the **Credential Access** tactic (`TA0006`) under [Brute Force: Password Guessing (`T1110.001`)](https://attack.mitre.org/techniques/T1110/001/), where an adversary systematically guesses credentials against an authentication service without prior knowledge of the password. Effective mitigations include enforcing account lockout thresholds (`M1036`), enabling multi-factor authentication (`M1032`), and applying strong password policies (`M1027`) to reduce the viability of common wordlists.
+This scenario spans **Network Service Discovery** (`T1046`) during initial enumeration, followed by **Credential Access** (`TA0006`) via [Brute Force: Password Guessing (`T1110.001`)](https://attack.mitre.org/techniques/T1110/001/). Effective mitigations include enforcing account lockout thresholds (`M1036`), enabling multi-factor authentication (`M1032`), and applying strong password and breached-password policies (`M1027`) across local and domain accounts.
 
 ### OSINT & CTI Context
 
@@ -50,4 +59,4 @@ In real-world operations, `T1110.001` remains a staple technique for both state-
 
 ## Upcoming Scenarios
 
-Future lab scenarios will expand coverage to local account creation and privilege escalation monitoring (Windows Event IDs `4720` and `4732`), suspicious PowerShell execution analysis using Sysmon Event ID `1`, and network reconnaissance detection via `nmap` paired with host firewall logs.
+Future lab scenarios will expand coverage to local account creation and privilege escalation monitoring (Windows Event IDs `4720` and `4732`), suspicious PowerShell execution analysis using Sysmon Event ID `1`, and firewall-level port scan detection.
