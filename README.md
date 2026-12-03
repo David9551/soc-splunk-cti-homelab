@@ -25,7 +25,8 @@ To simulate an attacker probing an internal workstation with weak endpoint harde
 nmap -sV 192.168.10.100
 ```
 
-<img src="screenshots/s1-01-kali-nmap.jpg" alt="Nmap Port Scan" width="750">
+<img src="screenshots/s1-01-kali-nmap.jpg" alt="Nmap Port Scan on Win10-1" width="750">
+
 Next, targeting the exposed SMB service, a dictionary-based password guessing attack was executed against a local privileged support account (`helpdesk`) that lacked account lockout enforcement and relied on a common leaked password. To simulate a realistic online SMB attack without overwhelming the service with offline-scale wordlists, the top 5,000 passwords from `rockyou.txt` were extracted and passed to `NetExec` (`nxc`) using local authentication. After generating a burst of failed logon attempts, the attack successfully compromised the account.
 
 ```bash
@@ -33,16 +34,22 @@ head -n 5000 /usr/share/wordlists/rockyou.txt > /tmp/rockyou_5k.txt
 nxc smb 192.168.10.100 -u helpdesk -p /tmp/rockyou_5k.txt --local-auth --timeout 5 --ignore-pw-decoding
 ```
 
-<img src="screenshots/s1-02-kali-nxc-start.jpg" alt="NetExec Start" width="750">
-<img src="screenshots/s1-03-kali-nxc-success-hd.jpg" alt="NetExec Success" width="750">
-On the defensive side, each failed SMB attempt triggers Windows Security **Event ID 4625** (`An account failed to log on`) with `Logon Type 3` (Network logon), followed by **Event ID 4624** (`An account was successfully logged on`) once the valid password is guessed. Correlating both event IDs in Splunk immediately surfaces the brute-force burst and pinpoints the exact moment of compromise back to the attacking host (`192.168.10.50`).
+<img src="screenshots/s1-02-kali-nxc-start.jpg" alt="NetExec SMB Password Guessing Start" width="750">
+
+<img src="screenshots/s1-03-kali-nxc-success-hd.jpg" alt="NetExec SMB Account Compromised" width="750">
+
+On the defensive side, each failed SMB attempt triggers Windows Security **Event ID 4625** (`An account failed to log on`), followed by **Event ID 4624** (`An account was successfully logged on`) once the valid password is guessed. Correlating both event IDs in Splunk filtered by the attacking IP (`192.168.10.50`) and target account (`helpdesk`) surfaces **3,504** failed attempts followed by **1** successful logon on `win10-1`, occurring just 41 milliseconds after the final failure (`8:23:21.739 PM` → `8:23:21.780 PM`).
 
 ```spl
-index=* (EventCode=4625 OR EventCode=4624) ComputerName="Win10-1*"
-| stats count by EventCode, ComputerName, TargetUserName, IpAddress
+index=* (EventCode=4625 OR EventCode=4624) "192.168.10.50" "helpdesk"
+| stats count by EventCode, host
 ```
 
-<!-- Add screenshot: screenshots/s1-04-splunk-4625-4624.png -->
+<img src="screenshots/s1-04-splunk-stats.png" alt="Splunk 4625 and 4624 Stats" width="750">
+
+<img src="screenshots/s1-05-splunk-raw-event.png" alt="Splunk Raw Event 4625 Failure" width="750">
+
+<img src="screenshots/s1-06-splunk-4624-success.png" alt="Splunk Raw Event 4624 Success" width="750">
 
 ### MITRE ATT&CK Mapping
 
