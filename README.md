@@ -25,7 +25,7 @@ To simulate an attacker probing an internal workstation with weak endpoint harde
 nmap -sV 192.168.10.100
 ```
 
-<img src="screenshots/s1-01-kali-nmap.jpg" alt="Nmap Port Scan on Win10-1" width="750">
+<img src="screenshots/s1-01-kali-nmap.jpg" alt="Nmap Port Scan on Win10-1" width="100%">
 
 Next, targeting the exposed SMB service, a dictionary-based password guessing attack was executed against a local privileged support account (`helpdesk`) that lacked account lockout enforcement and relied on a common leaked password. To simulate a realistic online SMB attack without overwhelming the service with offline-scale wordlists, the top 5,000 passwords from `rockyou.txt` were extracted and passed to `NetExec` (`nxc`) using local authentication. After generating a burst of failed logon attempts, the attack successfully compromised the account.
 
@@ -34,9 +34,9 @@ head -n 5000 /usr/share/wordlists/rockyou.txt > /tmp/rockyou_5k.txt
 nxc smb 192.168.10.100 -u helpdesk -p /tmp/rockyou_5k.txt --local-auth --timeout 5 --ignore-pw-decoding
 ```
 
-<img src="screenshots/s1-02-kali-nxc-start.jpg" alt="NetExec SMB Password Guessing Start" width="750">
+<img src="screenshots/s1-02-kali-nxc-start.jpg" alt="NetExec SMB Password Guessing Start" width="100%">
 
-<img src="screenshots/s1-03-kali-nxc-success-hd.jpg" alt="NetExec SMB Account Compromised" width="750">
+<img src="screenshots/s1-03-kali-nxc-success-hd.jpg" alt="NetExec SMB Account Compromised" width="100%">
 
 On the defensive side, each failed SMB attempt triggers Windows Security **Event ID 4625** (`An account failed to log on`), followed by **Event ID 4624** (`An account was successfully logged on`) once the valid password is guessed. Correlating both event IDs in Splunk filtered by the attacking IP (`192.168.10.50`) and target account (`helpdesk`) surfaces **3,504** failed attempts followed by **1** successful logon on `win10-1`, occurring just 41 milliseconds after the final failure (`8:23:21.739 PM` → `8:23:21.780 PM`).
 
@@ -51,6 +51,25 @@ index=* (EventCode=4625 OR EventCode=4624) "192.168.10.50" "helpdesk"
 
 <img src="screenshots/s1-06-splunk-4624-success.png" alt="Splunk Raw Event 4624 Success" width="100%">
 
+### Detection Engineering (Generic Alert Rule)
+
+While the query above is suited for post-incident threat hunting, proactive SOC monitoring requires a generic alert rule without hardcoded IP addresses or usernames. The following SPL rule detects any remote source exceeding 20 failed logon attempts (`4625`) followed by at least one successful authentication (`4624`), automatically flagging `192.168.10.50` targeting `win10-1`:
+
+```spl
+index=* (EventCode=4625 OR EventCode=4624) Source_Network_Address!="-"
+| stats count(eval(EventCode=4625)) as failed_logons, count(eval(EventCode=4624)) as successful_logons by Source_Network_Address, host
+| where failed_logons > 20 AND successful_logons >= 1
+```
+
+<img src="screenshots/s1-07-splunk-alert-rule.png" alt="Splunk Generic Brute Force Alert Rule" width="100%">
+
+### Incident Response & Containment
+
+Once this alert triggers in a live SOC environment, the analyst executes three immediate containment and triage steps:
+1. **Endpoint Isolation:** Network-isolate `Win10-1` to prevent lateral movement or post-exploitation activity over SMB.
+2. **Credential Reset:** Disable or reset the compromised `helpdesk` account and audit other endpoints for shared local credentials.
+3. **Post-Compromise Triage:** Review Sysmon process creation logs (`Event ID 1`) immediately following the `4624` timestamp (`8:23:21 PM`) to verify whether commands or payloads were executed after authentication.
+
 ### MITRE ATT&CK Mapping
 
 This scenario spans **Network Service Discovery** (`T1046`) during initial enumeration, followed by **Credential Access** (`TA0006`) via [Brute Force: Password Guessing (`T1110.001`)](https://attack.mitre.org/techniques/T1110/001/). Effective mitigations include enforcing account lockout thresholds (`M1036`), enabling multi-factor authentication (`M1032`), and applying strong password and breached-password policies (`M1027`) across local and domain accounts.
@@ -61,6 +80,10 @@ In real-world operations, `T1110.001` remains a staple technique for both state-
 
 ---
 
-## Upcoming Scenarios
+## Upcoming Scenarios (Kill Chain Continuation)
 
-Future lab scenarios will expand coverage to local account creation and privilege escalation monitoring (Windows Event IDs `4720` and `4732`), suspicious PowerShell execution analysis using Sysmon Event ID `1`, and firewall-level port scan detection.
+Rather than treating subsequent scenarios in isolation, future modules will extend this SMB compromise into a single continuous **attack kill chain**:
+- **Scenario 2 (Persistence & Privilege Escalation):** Creating a backdoor local administrator account following initial access (Windows Event IDs `4720` and `4732`).
+- **Scenario 3 (Execution):** Detecting suspicious post-exploitation PowerShell activity via Sysmon `Event ID 1`.
+- **Scenario 4 (Reconnaissance):** Firewall-level port scan correlation.
+  
