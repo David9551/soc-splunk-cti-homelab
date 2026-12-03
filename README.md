@@ -45,11 +45,11 @@ index=* (EventCode=4625 OR EventCode=4624) "192.168.10.50" "helpdesk"
 | stats count by EventCode, host
 ```
 
-<img src="screenshots/s1-04-splunk-stats.png" alt="Splunk 4625 and 4624 Stats" width="750">
+<img src="screenshots/s1-04-splunk-stats.png" alt="Splunk 4625 and 4624 Stats" width="100%">
 
-<img src="screenshots/s1-05-splunk-raw-event.png" alt="Splunk Raw Event 4625 Failure" width="750">
+<img src="screenshots/s1-05-splunk-raw-event.png" alt="Splunk Raw Event 4625 Failure" width="100%">
 
-<img src="screenshots/s1-06-splunk-4624-success.png" alt="Splunk Raw Event 4624 Success" width="750">
+<img src="screenshots/s1-06-splunk-4624-success.png" alt="Splunk Raw Event 4624 Success" width="100%">
 
 ### MITRE ATT&CK Mapping
 
