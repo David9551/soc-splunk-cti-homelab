@@ -25,8 +25,7 @@ To simulate an attacker probing an internal workstation with weak endpoint harde
 nmap -sV 192.168.10.100
 ```
 
-[screenshots/s1-01-kali-nmap.jpg]
-
+<img src="screenshots/s1-01-kali-nmap.jpg" alt="Nmap Port Scan" width="750">
 Next, targeting the exposed SMB service, a dictionary-based password guessing attack was executed against a local privileged support account (`helpdesk`) that lacked account lockout enforcement and relied on a common leaked password. To simulate a realistic online SMB attack without overwhelming the service with offline-scale wordlists, the top 5,000 passwords from `rockyou.txt` were extracted and passed to `NetExec` (`nxc`) using local authentication. After generating a burst of failed logon attempts, the attack successfully compromised the account.
 
 ```bash
