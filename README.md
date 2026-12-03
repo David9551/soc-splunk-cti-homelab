@@ -85,5 +85,4 @@ In real-world operations, `T1110.001` remains a staple technique for both state-
 Rather than treating subsequent scenarios in isolation, future modules will extend this SMB compromise into a single continuous **attack kill chain**:
 - **Scenario 2 (Persistence & Privilege Escalation):** Creating a backdoor local administrator account following initial access (Windows Event IDs `4720` and `4732`).
 - **Scenario 3 (Execution):** Detecting suspicious post-exploitation PowerShell activity via Sysmon `Event ID 1`.
-- **Scenario 4 (Reconnaissance):** Firewall-level port scan correlation.
-  
+- **Scenario 4 (Internal Network Discovery):** Detecting post-compromise internal port scanning (`T1046`) and lateral movement reconnaissance via firewall-level correlation.  
