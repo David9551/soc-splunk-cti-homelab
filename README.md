@@ -33,10 +33,8 @@ head -n 5000 /usr/share/wordlists/rockyou.txt > /tmp/rockyou_5k.txt
 nxc smb 192.168.10.100 -u helpdesk -p /tmp/rockyou_5k.txt --local-auth --timeout 5 --ignore-pw-decoding
 ```
 
-[screenshots/s1-02-kali-nxc-start.jpg]
-
-[screenshots/s1-03-kali-nxc-success-hd.jpg]
-
+<img src="screenshots/s1-03-kali-nxc-success-hd.jpg" alt="NetExec Success" width="750">
+<img src="screenshots/s1-03-kali-nxc-success-hd.jpg" alt="NetExec Success" width="750">
 On the defensive side, each failed SMB attempt triggers Windows Security **Event ID 4625** (`An account failed to log on`) with `Logon Type 3` (Network logon), followed by **Event ID 4624** (`An account was successfully logged on`) once the valid password is guessed. Correlating both event IDs in Splunk immediately surfaces the brute-force burst and pinpoints the exact moment of compromise back to the attacking host (`192.168.10.50`).
 
 ```spl
