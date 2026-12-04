@@ -53,7 +53,9 @@ index=* (EventCode=4625 OR EventCode=4624) "192.168.10.50" "helpdesk"
 
 ### Detection Engineering (Generic Alert Rule)
 
-While the query above is suited for post-incident threat hunting, proactive SOC monitoring requires a generic alert rule without hardcoded IP addresses or usernames. The following SPL rule detects any remote source exceeding 20 failed logon attempts (4625) followed by at least one successful authentication (4624) within the same 5-minute window, automatically flagging 192.168.10.50 targeting win10-1 while avoiding false positives from unrelated failed logins spread across hours or days:
+While the query above is suited for post-incident threat hunting, proactive SOC monitoring requires a generic alert rule without hardcoded IP addresses or usernames. 
+The following SPL rule detects any remote source exceeding 20 failed logon attempts (4625) followed by at least one successful authentication (4624) within the same 5-minute window, automatically flagging 192.168.10.50 targeting win10-1 while avoiding false positives from unrelated failed logins spread across hours or days.
+The 5-minute window was chosen based on the observed burst duration in this lab; in a production environment this threshold should be tuned against baseline authentication patterns for each host.
 
 ```spl
 index=* (EventCode=4625 OR EventCode=4624) Source_Network_Address!="-"
