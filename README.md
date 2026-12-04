@@ -109,7 +109,8 @@ index=main host="win10-1" (EventCode=4720 OR EventCode=4732)
 
 <img src="screenshots/s2-02-splunk-account-events.png" alt="Splunk 4720 and 4732 events" width="100%">
 
-Next, by extracting fields from the raw Sysmon XML logs (`EventID=1`) using `rex`, I uncovered the exact commands the attacker ran and the full `smbexec` execution process chain (`services.exe` -> `cmd.exe` -> `net.exe` -> `net1.exe`) along with temporary `.bat` scripts:
+While Windows Security logs (`4720`/`4732`) confirm **what** happened, **Sysmon (`Event ID 1`)** provides the execution context (**how** it happened). By extracting fields from the raw Sysmon XML logs using `rex`, I uncovered the exact commands executed along with the full `smbexec` process chain (`services.exe -> cmd.exe -> net.exe -> net1.exe`) and the temporary `.bat` scripts dropped in `C:\Windows\Temp` (which also generate **Sysmon Event ID 11** file-creation events):
+
 ```spl
 index=main host="win10-1" sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<EventID>1</EventID>" "svc_backup"
 | rex "<Data Name='User'>(?<User>[^<]+)</Data>"
