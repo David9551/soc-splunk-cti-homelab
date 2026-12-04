@@ -27,7 +27,7 @@ nmap -sV 192.168.10.100
 
 <img src="screenshots/s1-01-kali-nmap.jpg" alt="Nmap Port Scan on Win10-1" width="100%">
 
-Next, targeting the exposed SMB service, a dictionary-based password guessing attack was executed against a local privileged support account (`helpdesk`) that lacked account lockout enforcement and relied on a common leaked password. To simulate a realistic online SMB attack without overwhelming the service with offline-scale wordlists, the top 5,000 passwords from `rockyou.txt` were extracted and passed to `NetExec` (`nxc`) using local authentication. After generating a burst of failed logon attempts, the attack successfully compromised the account.
+Next, targeting the exposed SMB service, a dictionary-based password guessing attack was executed against a local privileged support account (`helpdesk`) that lacked account lockout enforcement and relied on a common leaked password. To simulate a realistic online SMB attack without overwhelming the service with offline-scale wordlists, the top 5,000 passwords from `rockyou.txt` were extracted and passed to `NetExec` (`nxc`) using local authentication. After generating a burst of failed logon attempts, the attack successfully compromised the account. (A dictionary attack was performed)
 
 ```bash
 head -n 5000 /usr/share/wordlists/rockyou.txt > /tmp/rockyou_5k.txt
