@@ -41,9 +41,12 @@ nxc smb 192.168.10.100 -u helpdesk -p /tmp/rockyou_5k.txt --local-auth --timeout
 On the defensive side, each failed SMB attempt triggers Windows Security **Event ID 4625** (`An account failed to log on`), followed by **Event ID 4624** (`An account was successfully logged on`) once the valid password is guessed. Correlating both event IDs in Splunk filtered by the attacking IP (`192.168.10.50`) and target account (`helpdesk`) surfaces **3,504** failed attempts followed by **1** successful logon on `win10-1`, occurring just 41 milliseconds after the final failure (`8:23:21.739 PM` → `8:23:21.780 PM`).
 
 ```spl
-index=main (EventCode=4625 OR EventCode=4624) "192.168.10.50" "helpdesk"
+index=* (EventCode=4625 OR EventCode=4624) "192.168.10.50" "helpdesk"
 | stats count by EventCode, host
 ```
+**Note:** `index=*` was used here for quick hunting, in real world scenarios it is better to use "index=main" to search only Windows logs, so it would take less time and resources.
+
+<img width="1313" height="106" alt="image" src="https://github.com/user-attachments/assets/3ea9b022-c606-4f11-b06a-9349de2a2760" />
 
 <img src="screenshots/s1-04-splunk-stats.png" alt="Splunk 4625 and 4624 Stats" width="100%">
 
