@@ -57,8 +57,7 @@ The following SPL rule detects any remote source exceeding 20 failed logon attem
 This threshold is tunable: the 5 minute value reflects this lab's observed attack duration and should be adjusted against real baseline traffic in production
 
 ```spl
-`comment("In production, replace index=* with the specific index (e.g. index=wineventlog) for performance")`
-index=* (EventCode=4625 OR EventCode=4624) Source_Network_Address!="-"
+index=main (EventCode=4625 OR EventCode=4624) Source_Network_Address!="-"
 | bin _time span=5m
 | stats count(eval(EventCode=4625)) as failed_logons, count(eval(EventCode=4624)) as successful_logons by Source_Network_Address, host, _time
 | where failed_logons > 20 AND successful_logons >= 1
