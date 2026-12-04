@@ -101,6 +101,16 @@ net localgroup Administrators svc_backup /add
 
 <img src="screenshots/s2-01-kali-backdoor-user.png" alt="Kali smbexec backdoor creation" width="100%">
 
+In Splunk (`WinEventLog:Security`), I found that the adversary created a new local user named `svc_backup` (`EventCode=4720`) and added it to the local `Administrators` group (`EventCode=4732`) under the `WIN10-1$` (`SYSTEM`) account, indicating remote service execution. 
+
+<img src="screenshots/s2-02-splunk-account-events.png" alt="Splunk 4720 and 4732 events" width="100%">
+
+Next, by extracting fields from the raw Sysmon XML logs (`EventID=1`) using `rex`, I uncovered the exact commands the attacker ran and the full `smbexec` execution process chain (`services.exe` -> `cmd.exe` -> `net.exe` -> `net1.exe`) along with temporary `.bat` scripts:
+
+<img src="screenshots/s2-03-splunk-sysmon-process.png" alt="Splunk Sysmon EventID 1 process chain" width="100%">
+
+
+
 ### Detection Engineering
 
 The following SPL rule detects local account creation (`EventCode=4720`) and privilege escalation into the local `Administrators` group (`EventCode=4732`) within a 5 minute window per host, alerting whenever at least one admin group addition occurs:
