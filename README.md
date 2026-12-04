@@ -133,13 +133,15 @@ The following SPL rule detects local account creation (`EventCode=4720`) and pri
 
 ### MITRE ATT&CK Mapping
 This scenario covers three MITRE ATT&CK techniques:
-- **Lateral Movement — [T1021.002 (Remote Services: SMB/Windows Admin Shares)](https://attack.mitre.org/techniques/T1021/002/):** Connected remotely to `Win10-1` over SMB using `impacket-smbexec` with `NT AUTHORITY\SYSTEM` execution.
-- **Mitigations:** `M1026` (Privileged Account Management - enforce Remote UAC by keeping `LocalAccountTokenFilterPolicy = 0`) and `M1037` (Filter Network Traffic - restrict SMB access via host firewall).
-- **Persistence — [T1136.001 (Create Account: Local Account)](https://attack.mitre.org/techniques/T1136/001/):** Created a new local backdoor account (`svc_backup`) via `net user /add` to maintain persistent access.
-- **Mitigations:** `M1026` (Privileged Account Management - restrict which accounts can create users and avoid leaving standard support accounts like `helpdesk` in local `Administrators`).
-- **Persistence / Privilege Escalation - [T1098 (Account Manipulation)](https://attack.mitre.org/techniques/T1098/):** Added `svc_backup` to the local `Administrators` group via `net localgroup Administrators /add` to elevate privileges.
-- **Mitigations:** `M1018` (User Account Management - enforce least privilege so accounts cannot modify group memberships) and `M1028` (Operating System Configuration - harden OS settings and restrict unnecessary SMB exposure).
 
+- **Lateral Movement — [T1021.002 (Remote Services: SMB/Windows Admin Shares)](https://attack.mitre.org/techniques/T1021/002/):** Connected remotely to `Win10-1` over SMB using `impacket-smbexec` with `NT AUTHORITY\SYSTEM` execution.
+    - **Mitigations:** `M1026` (Privileged Account Management — enforce Remote UAC by keeping `LocalAccountTokenFilterPolicy = 0`) and `M1037` (Filter Network Traffic — restrict SMB access via host firewall).
+
+- **Persistence — [T1136.001 (Create Account: Local Account)](https://attack.mitre.org/techniques/T1136/001/):** Created a new local backdoor account (`svc_backup`) via `net user /add` to maintain persistent access.
+    - **Mitigations:** `M1026` (Privileged Account Management — restrict which accounts can create users and avoid leaving standard support accounts like `helpdesk` in local `Administrators`).
+
+- **Persistence / Privilege Escalation — [T1098 (Account Manipulation)](https://attack.mitre.org/techniques/T1098/):** Added `svc_backup` to the local `Administrators` group via `net localgroup Administrators /add` to elevate privileges.
+    - **Mitigations:** `M1018` (User Account Management — enforce least privilege so standard accounts cannot modify group memberships) and `M1028` (Operating System Configuration — harden OS settings and restrict unnecessary SMB exposure).
 
 
 
