@@ -149,10 +149,19 @@ While researching real-world TTPs, I found two CISA advisories documenting the e
 - **Medusa Ransomware ([CISA AA25-071A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a)):** Operators used the exact same built-in commands (`net user ... /add` and `net localgroup administrators ... /add`) to create a temporary local administrator account (`vmadmin`) for persistence during their operations, before deleting it afterward to cover their tracks—highlighting why real-time SIEM logging is critical.
 - **Account Masquerading ([CISA Alert TA18-074A](https://www.cisa.gov/news-events/alerts/2018/03/15/russian-government-cyber-activity-targeting-energy-and-other-critical-infrastructure-sectors)):** Threat actors created a local administrator account named `MS_BACKUP` to blend in with legitimate backup services, mirroring the `svc_backup` naming technique used in this scenario.
 
+### Incident Response & Containment
+
+Once this alert triggers in a live SOC environment, the analyst executes four immediate containment and remediation steps:
+
+1. **Backdoor Account Removal:** Disable and delete the unauthorized `svc_backup` account (`net user svc_backup /delete`) on `Win10-1`, and audit other endpoints for any newly created local admin accounts.
+2. **Registry Hardening & Credential Reset:** Restore Remote UAC protection by setting `LocalAccountTokenFilterPolicy` back to `0` (or deleting the key), and reset the compromised `helpdesk` password.
+3. **Least Privilege Enforcement:** Remove standard support accounts like `helpdesk` from the local `Administrators` group and restrict local admin group modifications via Local Security Policy / GPO.
+4. **Artifact Cleanup & Log Triage:** Check `C:\Windows\Temp` for leftover temporary `.bat` files created by `impacket-smbexec` and remove them, then review logon (`4624`) and Sysmon (`Event ID 1`) logs to ensure `svc_backup` was not used for further activity.
+
+
 
 ## Upcoming Scenarios (Kill Chain Continuation)
 
 Rather than treating subsequent scenarios in isolation, future modules will extend this SMB compromise into a single continuous **attack kill chain**:
-- **Scenario 2 (Persistence & Privilege Escalation):** Creating a backdoor local administrator account following initial access (Windows Event IDs `4720` and `4732`).
 - **Scenario 3 (Execution):** Detecting suspicious post-exploitation PowerShell activity via Sysmon `Event ID 1`.
 - **Scenario 4 (Internal Network Discovery):** Detecting post-compromise internal port scanning (`T1046`) and lateral movement reconnaissance via firewall-level correlation.  
