@@ -153,10 +153,10 @@ While researching real-world TTPs, I found two CISA advisories documenting the e
 
 Once this alert triggers in a live SOC environment, the analyst executes four immediate containment and remediation steps:
 
-1. **Backdoor Account Removal:** Disable and delete the unauthorized `svc_backup` account (`net user svc_backup /delete`) on `Win10-1`, and audit other endpoints for any newly created local admin accounts.
-2. **Registry Hardening & Credential Reset:** Restore Remote UAC protection by setting `LocalAccountTokenFilterPolicy` back to `0` (or deleting the key), and reset the compromised `helpdesk` password.
-3. **Least Privilege Enforcement:** Remove standard support accounts like `helpdesk` from the local `Administrators` group and restrict local admin group modifications via Local Security Policy / GPO.
-4. **Artifact Cleanup & Log Triage:** Check `C:\Windows\Temp` for leftover temporary `.bat` files created by `impacket-smbexec` and remove them, then review logon (`4624`) and Sysmon (`Event ID 1`) logs to ensure `svc_backup` was not used for further activity.
+- **Backdoor Account Removal:** Disable and delete the unauthorized `svc_backup` account (`net user svc_backup /delete`) on `Win10-1`, and audit other endpoints for any newly created local admin accounts.
+- **Registry Hardening & Credential Reset:** Restore Remote UAC protection by setting `LocalAccountTokenFilterPolicy` back to `0` (or deleting the key), and reset the compromised `helpdesk` password.
+- **Least Privilege Enforcement:** Remove standard support accounts like `helpdesk` from the local `Administrators` group and restrict local admin group modifications via Local Security Policy / GPO.
+- **Artifact Cleanup & Log Triage:** Check `C:\Windows\Temp` for leftover temporary `.bat` files created by `impacket-smbexec` and remove them, then review logon (`4624`) and Sysmon (`Event ID 1`) logs to ensure `svc_backup` was not used for further activity.
 
 
 
