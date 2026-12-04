@@ -63,7 +63,7 @@ index=main (EventCode=4625 OR EventCode=4624) Source_Network_Address!="-"
 | stats count(eval(EventCode=4625)) as failed_logons, count(eval(EventCode=4624)) as successful_logons by Source_Network_Address, host, _time
 | where failed_logons > 20 AND successful_logons >= 1
 ```
-Rule File: [s1-smb-bruteforce.spl](detections/s1-smb-bruteforce.spl)
+- **Detection Rule:** [s1-smb-bruteforce.spl](detections/s1-smb-bruteforce.spl)
 
 <img src="screenshots/s1-07-splunk-alert-rule.png" alt="Splunk Generic Brute Force Alert Rule" width="100%">
 
@@ -89,7 +89,8 @@ Once this alert triggers in a live SOC environment, the analyst executes three i
 
 ## Scenario 2: Persistence & Privilege Escalation (Local Backdoor Account)
 
-### 1. Attack Execution
+### 1. Action & Detection
+
 
 After successfully finding the password, I connected to `Win10-1` (`192.168.10.100`) from Kali (`192.168.10.50`) over SMB (port 445) using `impacket-smbexec` as the `helpdesk` account. To simulate a common enterprise misconfiguration where Remote UAC is disabled for remote IT management (`LocalAccountTokenFilterPolicy = 1`), `helpdesk` was able to execute commands remotely as `NT AUTHORITY\SYSTEM`. From there, I created a persistent local backdoor account (`svc_backup`) and added it to the local `Administrators` group.
 ```bash
@@ -100,8 +101,13 @@ net localgroup Administrators svc_backup /add
 
 <img src="screenshots/s2-01-kali-backdoor-user.png" alt="Kali smbexec backdoor creation" width="100%">
 
+### Detection Engineering
 
-
+The following SPL rule detects local account creation (`EventCode=4720`) and privilege escalation into the local `Administrators` group (`EventCode=4732`) within a 5-minute window per host, alerting whenever at least one admin group addition occurs:
+- **Detection Rule:** [detections/s2-local-admin-persistence.spl](detections/s2-local-admin-persistence.spl)
+> **Note:** In a real-world attack, an adversary might wait hours or days between creating an account (`4720`) and escalating it (`4732`), or escalate an existing dormant account. Because this rule triggers on `admin_additions >= 1` regardless of `users_created`, it still catches delayed privilege escalation.
+> 
+<img src="screenshots/s2-04-splunk-alert-rule.png" alt="Splunk local admin persistence alert" width="100%">
 
 
 
