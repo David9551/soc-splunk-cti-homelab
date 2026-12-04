@@ -46,8 +46,6 @@ index=* (EventCode=4625 OR EventCode=4624) "192.168.10.50" "helpdesk"
 ```
 **Note:** `index=*` was used here for quick hunting, in real world scenarios it is better to use "index=main" to search only for Windows logs, so it would take less time and resources.
 
-<img width="1313" height="106" alt="image" src="https://github.com/user-attachments/assets/3ea9b022-c606-4f11-b06a-9349de2a2760" />
-
 <img src="screenshots/s1-04-splunk-stats.png" alt="Splunk 4625 and 4624 Stats" width="100%">
 
 <img src="screenshots/s1-05-splunk-raw-event.png" alt="Splunk Raw Event 4625 Failure" width="100%">
