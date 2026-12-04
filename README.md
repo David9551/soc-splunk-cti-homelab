@@ -75,9 +75,11 @@ Once this alert triggers in a live SOC environment, the analyst executes three i
 ### MITRE ATT&CK Mapping
 
 This scenario spans **Network Service Discovery** (`T1046`) during initial enumeration, followed by **Credential Access** (`TA0006`) via [Brute Force: Password Guessing (`T1110.001`)](https://attack.mitre.org/techniques/T1110/001/). Effective mitigations include enforcing account lockout thresholds (`M1036`), enabling multi-factor authentication (`M1032`), and applying strong password and breached-password policies (`M1027`) across local and domain accounts.
+
 ### OSINT & CTI Context
 
-This scenario spans the APT28 (G0007) group, attributed to Russia's GRU 85th Main Special Service Center, that has conducted a widespread brute-force campaign using a Kubernetes cluster to distribute and anonymize authentication attempts across hundreds of targets, primarily against Microsoft 365 and on-premises email services ([NSA/CISA/FBI/NCSC Advisory](https://media.defense.gov/2021/Jul/01/2002753896/-1/-1/1/CSA_GRU_GLOBAL_BRUTE_FORCE_CAMPAIGN_UOO158036-21.PDF))
+In real world operations, this technique was used by the [S0453 Pony](https://attack.mitre.org/software/S0453/) infostealer that collects a list of local accounts on the target's computer and uses a small dictionary of common passwords againt them.
+
 
 ---
 
