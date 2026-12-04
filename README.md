@@ -74,11 +74,10 @@ Once this alert triggers in a live SOC environment, the analyst executes three i
 
 ### MITRE ATT&CK Mapping
 
-This scenario spans the APT28 (G0007) group, ttributed to Russia's GRU 85th Main Special Service Center, that has conducted a widespread brute-force campaign using a Kubernetes cluster to distribute and anonymize authentication attempts across hundreds of targets, rimarily against Microsoft 365 and on-premises email services ([NSA/CISA/FBI/NCSC Advisory](https://media.defense.gov/2021/Jul/01/2002753896/-1/-1/1/CSA_GRU_GLOBAL_BRUTE_FORCE_CAMPAIGN_UOO158036-21.PDF))
-
+This scenario spans **Network Service Discovery** (`T1046`) during initial enumeration, followed by **Credential Access** (`TA0006`) via [Brute Force: Password Guessing (`T1110.001`)](https://attack.mitre.org/techniques/T1110/001/). Effective mitigations include enforcing account lockout thresholds (`M1036`), enabling multi-factor authentication (`M1032`), and applying strong password and breached-password policies (`M1027`) across local and domain accounts.
 ### OSINT & CTI Context
 
-In real-world operations, `T1110.001` remains a staple technique for both state-sponsored threat actors and financially motivated groups seeking initial access or lateral movement over exposed management and file-sharing protocols such as SMB, RDP, and SSH. According to MITRE ATT&CK threat intelligence, **APT28** (`G0007`) has operated distributed brute-force tooling capable of sending hundreds of authentication attempts per hour against target accounts, while **APT29** (`G0016`), **Salt Typhoon** (`G1045`), and **VOID MANTICORE** (`G1055`) have similarly leveraged password guessing and weak credentials to compromise victim environments. On the tooling and malware side, frameworks like **CrackMapExec** (`S0488`, the predecessor to `NetExec`) alongside malware families such as **Emotet** (`S0367`) and **HermeticWizard** (`S0698`) automate hardcoded password guessing specifically to authenticate across internal SMB shares.
+This scenario spans the APT28 (G0007) group, attributed to Russia's GRU 85th Main Special Service Center, that has conducted a widespread brute-force campaign using a Kubernetes cluster to distribute and anonymize authentication attempts across hundreds of targets, primarily against Microsoft 365 and on-premises email services ([NSA/CISA/FBI/NCSC Advisory](https://media.defense.gov/2021/Jul/01/2002753896/-1/-1/1/CSA_GRU_GLOBAL_BRUTE_FORCE_CAMPAIGN_UOO158036-21.PDF))
 
 ---
 
