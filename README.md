@@ -76,7 +76,7 @@ This scenario spans **Network Service Discovery** (`T1046`) during initial enume
 In real world operations, this technique was used by the [S0453 Pony](https://attack.mitre.org/software/S0453/) infostealer that collects a list of local accounts on the target's computer and uses a small dictionary of common passwords against them.
 When checking the password with the popular [Have I Been Pwned](https://haveibeenpwned.com/Passwords) site, I found that the password was really insecure, it was seen in millions of data breaches.
 
-<img src="screenshots/s1-08-osint-hibp.png" alt="Splunk Raw Event 4624 Success" width="100%">
+<img src="screenshots/s1-08-osint-hibp.png" alt="Have I Been Pwned Password Check" width="100%">
 
 ### Incident Response & Containment
 
