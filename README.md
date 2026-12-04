@@ -87,6 +87,28 @@ Once this alert triggers in a live SOC environment, the analyst executes three i
 
 ---
 
+## Scenario 2: Persistence & Privilege Escalation (Local Backdoor Account)
+
+### 1. Attack Execution
+
+After successfully finding the password, I connected to `Win10-1` (`192.168.10.100`) from Kali (`192.168.10.50`) over SMB (port 445) using `impacket-smbexec` as the `helpdesk` account. To simulate a common enterprise misconfiguration where Remote UAC is disabled for remote IT management (`LocalAccountTokenFilterPolicy = 1`), `helpdesk` was able to execute commands remotely as `NT AUTHORITY\SYSTEM`. From there, I created a persistent local backdoor account (`svc_backup`) and added it to the local `Administrators` group.
+```bash
+impacket-smbexec WIN10-1/helpdesk:<PASSWORD>@192.168.10.100
+net user svc_backup <PASSWORD> /add
+net localgroup Administrators svc_backup /add
+```
+
+<img src="screenshots/s2-01-kali-backdoor-user.png" alt="Kali smbexec backdoor creation" width="100%">
+
+
+
+
+
+
+
+
+
+
 ## Upcoming Scenarios (Kill Chain Continuation)
 
 Rather than treating subsequent scenarios in isolation, future modules will extend this SMB compromise into a single continuous **attack kill chain**:
