@@ -38,7 +38,7 @@ nxc smb 192.168.10.100 -u helpdesk -p /tmp/rockyou_5k.txt --local-auth --timeout
 
 <img src="screenshots/s1-03-kali-nxc-success-hd.jpg" alt="NetExec SMB Account Compromised" width="100%">
 
-On the defensive side, each failed SMB attempt triggers Windows Security **Event ID 4625** (`An account failed to log on`), followed by **Event ID 4624** (`An account was successfully logged on`) once the valid password is guessed. Correlating both event IDs in Splunk filtered by the attacking IP (`192.168.10.50`) and target account (`helpdesk`) surfaces **3,504** failed attempts followed by **1** successful logon on `win10-1`, occurring just 41 milliseconds after the final failure (`8:23:21.739 PM` → `8:23:21.780 PM`).
+On the defensive side, each failed SMB attempt triggers Windows Security **Event ID 4625** (`An account failed to log on`) with Logon Type 3 - a Network logon, followed by **Event ID 4624** (`An account was successfully logged on`) once the valid password is guessed. Correlating both event IDs in Splunk filtered by the attacking IP (`192.168.10.50`) and target account (`helpdesk`) surfaces **3,504** failed attempts followed by **1** successful logon on `win10-1`, occurring just 41 milliseconds after the final failure (`8:23:21.739 PM` → `8:23:21.780 PM`).
 
 ```spl
 index=* (EventCode=4625 OR EventCode=4624) "192.168.10.50" "helpdesk"
