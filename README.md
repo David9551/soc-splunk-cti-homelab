@@ -143,8 +143,11 @@ This scenario covers three MITRE ATT&CK techniques:
 - **Persistence / Privilege Escalation — [T1098 (Account Manipulation)](https://attack.mitre.org/techniques/T1098/):** Added `svc_backup` to the local `Administrators` group via `net localgroup Administrators /add` to elevate privileges.
     - **Mitigations:** `M1018` (User Account Management — enforce least privilege so standard accounts cannot modify group memberships) and `M1028` (Operating System Configuration — harden OS settings and restrict unnecessary SMB exposure).
 
+### OSINT & CTI Context
+While researching real-world TTPs, I found two CISA advisories documenting the exact same behavior simulated in this lab:
 
-
+- **Medusa Ransomware ([CISA AA25-071A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a)):** Operators used the exact same built-in commands (`net user ... /add` and `net localgroup administrators ... /add`) to create a temporary local administrator account (`vmadmin`) for persistence during their operations, before deleting it afterward to cover their tracks—highlighting why real-time SIEM logging is critical.
+- **Account Masquerading ([CISA Alert TA18-074A](https://www.cisa.gov/news-events/alerts/2018/03/15/russian-government-cyber-activity-targeting-energy-and-other-critical-infrastructure-sectors)):** Threat actors created a local administrator account named `MS_BACKUP` to blend in with legitimate backup services, mirroring the `svc_backup` naming technique used in this scenario.
 
 
 ## Upcoming Scenarios (Kill Chain Continuation)
