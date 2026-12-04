@@ -1,4 +1,0 @@
-index=main source="WinEventLog:Security" (EventCode=4720 OR (EventCode=4732 Group_Name="Administrators"))
-| bin _time span=5m
-| stats count(eval(EventCode=4720)) as users_created, count(eval(EventCode=4732)) as admin_additions, values(Account_Name) as accounts by host, _time
-| where admin_additions >= 1
