@@ -54,7 +54,7 @@ index=* (EventCode=4625 OR EventCode=4624) "192.168.10.50" "helpdesk"
 ### Detection Engineering (Generic Alert Rule)
 
 The following SPL rule detects any remote source exceeding 20 failed logon attempts (4625) followed by at least one successful authentication (4624) within the same 5-minute window, avoiding false positives from unrelated failures spread across hours or days. 
-This threshold is tunable - the 5-minute value reflects this lab's observed attack duration and should be adjusted against real baseline traffic in production
+This threshold is tunable: the 5 minute value reflects this lab's observed attack duration and should be adjusted against real baseline traffic in production
 
 ```spl
 index=* (EventCode=4625 OR EventCode=4624) Source_Network_Address!="-"
