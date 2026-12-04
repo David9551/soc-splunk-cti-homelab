@@ -63,7 +63,7 @@ index=main (EventCode=4625 OR EventCode=4624) Source_Network_Address!="-"
 | stats count(eval(EventCode=4625)) as failed_logons, count(eval(EventCode=4624)) as successful_logons by Source_Network_Address, host, _time
 | where failed_logons > 20 AND successful_logons >= 1
 ```
-- **Detection Rule:** [s1-smb-bruteforce.spl](detections/s1-smb-bruteforce.spl)
+- **Detection Rule:** [detections/s1-smb-bruteforce.spl](detections/s1-smb-bruteforce.spl)
 
 <img src="screenshots/s1-07-splunk-alert-rule.png" alt="Splunk Generic Brute Force Alert Rule" width="100%">
 
@@ -103,7 +103,7 @@ net localgroup Administrators svc_backup /add
 
 ### Detection Engineering
 
-The following SPL rule detects local account creation (`EventCode=4720`) and privilege escalation into the local `Administrators` group (`EventCode=4732`) within a 5-minute window per host, alerting whenever at least one admin group addition occurs:
+The following SPL rule detects local account creation (`EventCode=4720`) and privilege escalation into the local `Administrators` group (`EventCode=4732`) within a 5 minute window per host, alerting whenever at least one admin group addition occurs:
 - **Detection Rule:** [detections/s2-local-admin-persistence.spl](detections/s2-local-admin-persistence.spl)
 > **Note:** In a real-world attack, an adversary might wait hours or days between creating an account (`4720`) and escalating it (`4732`), or escalate an existing dormant account. Because this rule triggers on `admin_additions >= 1` regardless of `users_created`, it still catches delayed privilege escalation.
 > 
