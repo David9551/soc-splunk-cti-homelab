@@ -63,6 +63,7 @@ index=main (EventCode=4625 OR EventCode=4624) Source_Network_Address!="-"
 | stats count(eval(EventCode=4625)) as failed_logons, count(eval(EventCode=4624)) as successful_logons by Source_Network_Address, host, _time
 | where failed_logons > 20 AND successful_logons >= 1
 ```
+[s1-smb-bruteforce.spl](detections/s1-smb-bruteforce.spl)
 
 <img src="screenshots/s1-07-splunk-alert-rule.png" alt="Splunk Generic Brute Force Alert Rule" width="100%">
 
