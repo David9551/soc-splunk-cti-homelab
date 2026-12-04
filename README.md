@@ -57,7 +57,8 @@ While the query above is suited for post-incident threat hunting, proactive SOC 
 
 ```spl
 index=* (EventCode=4625 OR EventCode=4624) Source_Network_Address!="-"
-| stats count(eval(EventCode=4625)) as failed_logons, count(eval(EventCode=4624)) as successful_logons by Source_Network_Address, host
+| bin _time span=5m
+| stats count(eval(EventCode=4625)) as failed_logons, count(eval(EventCode=4624)) as successful_logons by Source_Network_Address, host, _time
 | where failed_logons > 20 AND successful_logons >= 1
 ```
 
