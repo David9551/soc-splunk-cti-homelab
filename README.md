@@ -67,13 +67,6 @@ Rule File: [s1-smb-bruteforce.spl](detections/s1-smb-bruteforce.spl)
 
 <img src="screenshots/s1-07-splunk-alert-rule.png" alt="Splunk Generic Brute Force Alert Rule" width="100%">
 
-### Incident Response & Containment
-
-Once this alert triggers in a live SOC environment, the analyst executes three immediate containment and triage steps:
-1. **Endpoint Isolation:** Network-isolate `Win10-1` to prevent lateral movement or post-exploitation activity over SMB.
-2. **Credential Reset:** Disable or reset the compromised `helpdesk` account and audit other endpoints for shared local credentials.
-3. **Post-Compromise Triage:** Review Sysmon process creation logs (`Event ID 1`) immediately following the `4624` timestamp (`8:23:21 PM`) to verify whether commands or payloads were executed after authentication.
-
 ### MITRE ATT&CK Mapping
 
 This scenario spans **Network Service Discovery** (`T1046`) during initial enumeration, followed by **Credential Access** (`TA0006`) via [Brute Force: Password Guessing (`T1110.001`)](https://attack.mitre.org/techniques/T1110/001/). Effective mitigations include enforcing account lockout thresholds (`M1036`), enabling multi-factor authentication (`M1032`), and applying strong password and breached-password policies (`M1027`) across local and domain accounts.
@@ -81,10 +74,16 @@ This scenario spans **Network Service Discovery** (`T1046`) during initial enume
 ### OSINT & CTI Context
 
 In real world operations, this technique was used by the [S0453 Pony](https://attack.mitre.org/software/S0453/) infostealer that collects a list of local accounts on the target's computer and uses a small dictionary of common passwords against them.
-When checking the password with the popular (https://haveibeenpwned.com/Passwords) site, i found that the password was really unsecure, it was seen in millions of data breaches.
+When checking the password with the popular [Have I Been Pwned](https://haveibeenpwned.com/Passwords) site, I found that the password was really insecure, it was seen in millions of data breaches.
 
 <img src="screenshots/s1-08-osint-hibp.png" alt="Splunk Raw Event 4624 Success" width="100%">
 
+### Incident Response & Containment
+
+Once this alert triggers in a live SOC environment, the analyst executes three immediate containment and triage steps:
+1. **Endpoint Isolation:** Network-isolate `Win10-1` to prevent lateral movement or post-exploitation activity over SMB.
+2. **Credential Reset:** Disable or reset the compromised `helpdesk` account and audit other endpoints for shared local credentials.
+3. **Post-Compromise Triage:** Review Sysmon process creation logs (`Event ID 1`) immediately following the `4624` timestamp (`8:23:21 PM`) to verify whether commands or payloads were executed after authentication.
 
 ---
 
