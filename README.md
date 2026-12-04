@@ -89,7 +89,7 @@ Once this alert triggers in a live SOC environment, the analyst executes three i
 
 ## Scenario 2: Persistence & Privilege Escalation (Local Backdoor Account)
 
-### 1. Action & Detection
+### Action & Detection
 
 
 After successfully finding the password, I connected to `Win10-1` (`192.168.10.100`) from Kali (`192.168.10.50`) over SMB (port 445) using `impacket-smbexec` as the `helpdesk` account. To simulate a common enterprise misconfiguration where Remote UAC is disabled for remote IT management (`LocalAccountTokenFilterPolicy = 1`), `helpdesk` was able to execute commands remotely as `NT AUTHORITY\SYSTEM`. From there, I created a persistent local backdoor account (`svc_backup`) and added it to the local `Administrators` group.
