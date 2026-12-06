@@ -209,7 +209,7 @@ index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<Ev
 | where match(Image, "(?i)powershell\.exe") AND match(CommandLine, "(?i)-enc")
 | table _time, host, Image, CommandLine
 ```
-<img src="screenshots/s3-04-detection-rule.png" alt="Splunk encoded PowerShell detection rule" width="100%">
+<img src="screenshots/s3-04-splunk-detection-rule.png" alt="Splunk encoded PowerShell detection rule" width="100%">
 
 - **Detection Rule:** [detections/s3-powershell-encoded.spl](detections/s3-powershell-encoded.spl)
 
