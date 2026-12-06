@@ -213,11 +213,20 @@ index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<Ev
 
 - **Detection Rule:** [detections/s3-powershell-encoded.spl](detections/s3-powershell-encoded.spl)
 
+### MITRE ATT&CK Mapping
 
+- **Execution — [T1059.001 (Command and Scripting Interpreter: PowerShell)](https://attack.mitre.org/techniques/T1059/001/):** Abused native `powershell.exe` to enumerate running processes (`Get-Process`) without dropping external binaries onto disk (Living-off-the-Land).
+    - **Mitigations:** `M1049` (Antivirus/Antimalware — leverage AMSI to inspect decoded scripts in memory) and `M1042` (Disable or Remove Feature or Program — enforce Constrained Language Mode or AppLocker).
 
+- **Defense Evasion — [T1027.010 (Obfuscated Files or Information: Command Obfuscation)](https://attack.mitre.org/techniques/T1027/010/):** Encoded the command in UTF-16LE Base64 (`-enc`) to hide the plaintext payload from basic keyword-based detection.
+    - **Mitigations:** `M1049` (AMSI inspection) and `M1040` (Behavior Prevention on Endpoint — enable ASR rules to block obfuscated scripts).
 
+### OSINT & CTI Context
+Active since 2021, **Medusa Group** ([MITRE G1051](https://attack.mitre.org/groups/G1051/) conducts double-extortion ransomware attacks and relies heavily on Living-off-the-Land (LOTL) techniques. According to CISA's investigation,[CISA AA25-071A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a)) Medusa operators evade detection by executing Base64-encoded PowerShell payloads using the exact same `-enc` flag simulated in this scenario:
 
-
+```powershell
+powershell -exec bypass -enc <base64 encrypted command string>
+```
 
 
 
