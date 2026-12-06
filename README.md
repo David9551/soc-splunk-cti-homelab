@@ -222,16 +222,23 @@ index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<Ev
     - **Mitigations:** `M1049` (AMSI inspection) and `M1040` (Behavior Prevention on Endpoint — enable ASR rules to block obfuscated scripts).
 
 ### OSINT & CTI Context
-Active since 2021, **Medusa Group** ([MITRE G1051](https://attack.mitre.org/groups/G1051/) conducts double-extortion ransomware attacks and relies heavily on Living-off-the-Land (LOTL) techniques. According to [CISA AA25-071A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a)) investigation, Medusa operators evade detection by executing Base64-encoded PowerShell payloads using the exact same `-enc` flag simulated in this scenario:
+
+- **State-Sponsored Espionage — MuddyWater ([MITRE G0069](https://attack.mitre.org/groups/G0069/) /
+  [CISA AA22-055A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-055a)):** Active since at least 2017-2018,and Operating under Iran's Ministry of Intelligence and Security (MOIS), MuddyWater obfuscates PowerShell scripts to hide C2 communications and uses Base64-encoded PowerShell commands (`T1140`).
+
+**Ransomware — Medusa Group ([MITRE G1051](https://attack.mitre.org/groups/G1051/) Active since 2021, conducts double extortion ransomware attacks and relies heavily on Living-off-the-Land (LOTL) techniques. According to the
+[CISA AA25-071A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a) investigation, Medusa operators evade detection by executing Base64-encoded PowerShell payloads using the exact same `-enc` flag simulated in this scenario:
 
 ```powershell
 powershell -exec bypass -enc <base64 encrypted command string>
 ```
+### Incident Response & Containment
+If this alert triggers in a production environment, an analyst should follow these steps:
 
-
-
-
-
+1. **Triage & Decode:** Immediately decode the Base64 string (or any obfuscated payload) from the `CommandLine` to see what actually ran, and inspect the Sysmon `ParentImage` (`services.exe -> cmd.exe`) to confirm whether it came from remote execution rather than a local session.
+2. **Containment (Before Deletion):** Isolate `Win10-1` from the network to stop further lateral movement or C2 traffic, and **disable** the `svc_backup` account immediately (avoid deleting it until forensic evidence is preserved).
+3. **Eradication & Scope Check:** Terminate any unauthorized child processes, hunt across other endpoints in Splunk for activity from the same source IP or `svc_backup`, and delete the backdoor account once investigation is complete.
+4. **Hardening (Prevention):** Enable **PowerShell Script Block Logging (`Event ID 4104`)**, keep **AMSI** and **ASR rules** active to block obfuscated scripts, enforce **Constrained Language Mode**, and apply network segmentation with MFA for administrative access.
 
 
 
