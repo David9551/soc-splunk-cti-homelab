@@ -135,19 +135,19 @@ The following SPL rule detects local account creation (`EventCode=4720`) and pri
 ### MITRE ATT&CK Mapping
 This scenario covers three MITRE ATT&CK techniques:
 
-- **Lateral Movement — [T1021.002 (Remote Services: SMB/Windows Admin Shares)](https://attack.mitre.org/techniques/T1021/002/):** Connected remotely to `Win10-1` over SMB using `impacket-smbexec` with `NT AUTHORITY\SYSTEM` execution.
-    - **Mitigations:** `M1026` (Privileged Account Management — enforce Remote UAC by keeping `LocalAccountTokenFilterPolicy = 0`) and `M1037` (Filter Network Traffic — restrict SMB access via host firewall).
+- **Lateral Movement - [T1021.002 (Remote Services: SMB/Windows Admin Shares)](https://attack.mitre.org/techniques/T1021/002/):** Connected remotely to `Win10-1` over SMB using `impacket-smbexec` with `NT AUTHORITY\SYSTEM` execution.
+    - **Mitigations:** `M1026` (Privileged Account Management - enforce Remote UAC by keeping `LocalAccountTokenFilterPolicy = 0`) and `M1037` (Filter Network Traffic - restrict SMB access via host firewall).
 
-- **Persistence — [T1136.001 (Create Account: Local Account)](https://attack.mitre.org/techniques/T1136/001/):** Created a new local backdoor account (`svc_backup`) via `net user /add` to maintain persistent access.
-    - **Mitigations:** `M1026` (Privileged Account Management — restrict which accounts can create users and avoid leaving standard support accounts like `helpdesk` in local `Administrators`).
+- **Persistence - [T1136.001 (Create Account: Local Account)](https://attack.mitre.org/techniques/T1136/001/):** Created a new local backdoor account (`svc_backup`) via `net user /add` to maintain persistent access.
+    - **Mitigations:** `M1026` (Privileged Account Management - restrict which accounts can create users and avoid leaving standard support accounts like `helpdesk` in local `Administrators`).
 
-- **Persistence / Privilege Escalation — [T1098 (Account Manipulation)](https://attack.mitre.org/techniques/T1098/):** Added `svc_backup` to the local `Administrators` group via `net localgroup Administrators /add` to elevate privileges.
-    - **Mitigations:** `M1018` (User Account Management — enforce least privilege so standard accounts cannot modify group memberships) and `M1028` (Operating System Configuration — harden OS settings and restrict unnecessary SMB exposure).
+- **Persistence / Privilege Escalation - [T1098 (Account Manipulation)](https://attack.mitre.org/techniques/T1098/):** Added `svc_backup` to the local `Administrators` group via `net localgroup Administrators /add` to elevate privileges.
+    - **Mitigations:** `M1018` (User Account Management - enforce least privilege so standard accounts cannot modify group memberships) and `M1028` (Operating System Configuration - harden OS settings and restrict unnecessary SMB exposure).
 
 ### OSINT & CTI Context
 While researching real-world TTPs, I found two CISA advisories documenting the exact same behavior simulated in this lab:
 
-- **Medusa Ransomware ([CISA AA25-071A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a)):** Operators used the exact same built-in commands (`net user ... /add` and `net localgroup administrators ... /add`) to create a temporary local administrator account (`vmadmin`) for persistence during their operations, before deleting it afterward to cover their tracks—highlighting why real-time SIEM logging is critical.
+- **Medusa Ransomware ([CISA AA25-071A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a)):** Operators used the exact same built-in commands (`net user ... /add` and `net localgroup administrators ... /add`) to create a temporary local administrator account (`vmadmin`) for persistence during their operations, before deleting it afterward to cover their tracks highlighting why real time SIEM logging is critical.
 - **Account Masquerading ([CISA Alert TA18-074A](https://www.cisa.gov/news-events/alerts/2018/03/15/russian-government-cyber-activity-targeting-energy-and-other-critical-infrastructure-sectors)):** Threat actors created a local administrator account named `MS_BACKUP` to blend in with legitimate backup services, mirroring the `svc_backup` naming technique used in this scenario.
 
 * **LOLBAS Analysis (`cmd.exe`):** Following the **Sysmon Event ID 1** chain where `services.exe` spawned `cmd.exe` to run the temporary `.bat` script, I checked `cmd.exe` in
@@ -193,7 +193,7 @@ powershell -enc RwBlAHQALQBQAHIAbwBjAGUAcwBzACAAfAAgAFMAZQBsAGUAYwB0AC0ATwBiAGoA
 
 ![Successful execution via smbexec as svc_backup](screenshots/s3-02-kali-encoded-powershell.png)
 
-While this technique can evade basic, keyword-based antivirus detection, it does not evade proper endpoint telemetry. As shown below, Sysmon logs the `-EncodedCommand` flag itself as part of the process command line — meaning a SOC with Sysmon and SIEM visibility flags this activity immediately, regardless of what the decoded payload actually does.
+While this technique can evade basic, keyword-based antivirus detection, it does not evade proper endpoint telemetry. As shown below, Sysmon logs the `-EncodedCommand` flag itself as part of the process command line - meaning a SOC with Sysmon and SIEM visibility flags this activity immediately, regardless of what the decoded payload actually does.
 
 ![Sysmon Event ID 1 showing the encoded PowerShell execution](screenshots/s3-03-splunk-powershell-sysmon.png)
 
@@ -218,11 +218,11 @@ index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<Ev
 
 ### MITRE ATT&CK Mapping
 
-- **Execution — [T1059.001 (Command and Scripting Interpreter: PowerShell)](https://attack.mitre.org/techniques/T1059/001/):** Abused native `powershell.exe` to enumerate running processes (`Get-Process`) without dropping external binaries onto disk (Living-off-the-Land).
-    - **Mitigations:** `M1049` (Antivirus/Antimalware — leverage AMSI to inspect decoded scripts in memory) and `M1042` (Disable or Remove Feature or Program — enforce Constrained Language Mode or AppLocker).
+- **Execution - [T1059.001 (Command and Scripting Interpreter: PowerShell)](https://attack.mitre.org/techniques/T1059/001/):** Abused native `powershell.exe` to enumerate running processes (`Get-Process`) without dropping external binaries onto disk (Living-off-the-Land).
+    - **Mitigations:** `M1049` (Antivirus/Antimalware - leverage AMSI to inspect decoded scripts in memory) and `M1042` (Disable or Remove Feature or Program - enforce Constrained Language Mode or AppLocker).
 
-- **Defense Evasion — [T1027.010 (Obfuscated Files or Information: Command Obfuscation)](https://attack.mitre.org/techniques/T1027/010/):** Encoded the command in UTF-16LE Base64 (`-enc`) to hide the plaintext payload from basic keyword-based detection.
-    - **Mitigations:** `M1049` (AMSI inspection) and `M1040` (Behavior Prevention on Endpoint — enable ASR rules to block obfuscated scripts).
+- **Defense Evasion - [T1027.010 (Obfuscated Files or Information: Command Obfuscation)](https://attack.mitre.org/techniques/T1027/010/):** Encoded the command in UTF-16LE Base64 (`-enc`) to hide the plaintext payload from basic keyword-based detection.
+    - **Mitigations:** `M1049` (AMSI inspection) and `M1040` (Behavior Prevention on Endpoint - enable ASR rules to block obfuscated scripts).
 
 ### OSINT & CTI Context
 
