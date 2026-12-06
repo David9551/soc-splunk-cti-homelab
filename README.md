@@ -152,10 +152,6 @@ While researching real-world TTPs, I found two CISA advisories documenting the e
 
 * **LOLBAS Analysis (`cmd.exe`):** Following the **Sysmon Event ID 1** chain where `services.exe` spawned `cmd.exe` to run the temporary `.bat` script, I checked `cmd.exe` in **[LOLBAS](https://github.io)** (a catalog of legitimate Windows binaries abused in Living-off-the-Land attacks). This confirmed its abuse as a **[Windows Command Shell (`T1059.003`)](https://mitre.org)** to run scripts without dropping malware, which should be mitigated via **[Execution Prevention (`M1038`)](https://mitre.org)** (AppLocker/WDAC).
 
-
-
-
-
 ### Incident Response & Containment
 
 Once this alert triggers in a live SOC environment, the analyst executes four immediate containment and remediation steps:
@@ -166,10 +162,45 @@ Once this alert triggers in a live SOC environment, the analyst executes four im
 - **Artifact Cleanup & Log Triage:** Check `C:\Windows\Temp` for leftover temporary `.bat` files created by `impacket-smbexec` and remove them, then review logon (`4624`) and Sysmon (`Event ID 1`) logs to ensure `svc_backup` was not used for further activity.
 
 
+## Scenario 3: Obfuscated PowerShell Execution (Post-Exploitation)
+
+### Action & Detection
+
+After successfully creating the `svc_backup` backdoor account in **Scenario 2**, I wanted to test whether PowerShell commands could be executed without being flagged by security tools.
+
+In real-world environments, antivirus and other security products often scan command-line arguments for suspicious keywords, such as `password` or known attack tool names. To evade this, an adversary **encodes** the command in Base64 so it does not appear as plain, readable text — avoiding simple keyword-based detection.
+
+As a demonstration, I encoded a basic `Get-Process` command (printing the first 5 running processes) and executed it remotely through the `svc_backup` account using `impacket-smbexec`:
+
+```bash
+echo -n 'Get-Process | Select-Object -First 5' | iconv -t UTF-16LE | base64 -w 0
+```
+
+![Encoding the command to Base64 on Kali](screenshots/s3-01-kali-encode-command.jfif)
+
+```powershell
+powershell -enc RwBlAHQALQBQAHIAbwBjAGUAcwBzACAAfAAgAFMAZQBsAGUAYwB0AC0ATwBiAGoAZQBjAHQAIAAtAEYAaQByAHMAdAAgADUA
+```
+
+![Successful execution via smbexec as svc_backup](screenshots/s3-02-kali-encoded-powershell.png)
+
+While this technique can evade basic, keyword-based antivirus detection, it does not evade proper endpoint telemetry. As shown below, Sysmon logs the `-EncodedCommand` flag itself as part of the process command line — meaning a SOC with Sysmon and SIEM visibility flags this activity immediately, regardless of what the decoded payload actually does.
+
+![Sysmon Event ID 1 showing the encoded PowerShell execution](screenshots/s3-03-splunk-powershell-sysmon.png)
+
+
+
+
+
+
+
+
+
+
+
 
 ## Upcoming Scenarios (Kill Chain Continuation)
 
 Rather than treating subsequent scenarios in isolation, future modules will extend this SMB compromise into a single continuous **attack kill chain**:
-- **Scenario 3 (Execution):** Detecting suspicious post-exploitation PowerShell activity via Sysmon `Event ID 1`.
 - **Scenario 4 (Internal Network Discovery):** Detecting post-compromise internal port scanning (`T1046`) and lateral movement reconnaissance via firewall-level correlation.
 - **Scenario 5 (Anti-Forensics):** Detecting log clearing / evidence removal attempts (`T1070`) following privilege escalation.
