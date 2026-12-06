@@ -147,7 +147,7 @@ This scenario covers three MITRE ATT&CK techniques:
 ### OSINT & CTI Context
 While researching real-world TTPs, I found two CISA advisories documenting the exact same behavior simulated in this lab:
 
-- **Medusa Ransomware ([CISA AA25-071A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a)):** Operators used the exact same built-in commands (`net user ... /add` and `net localgroup administrators ... /add`) to create a temporary local administrator account (`vmadmin`) for persistence during their operations, before deleting it afterward to cover their tracks highlighting why real time SIEM logging is critical.
+- **Medusa Ransomware ([CISA AA25-071A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a)):** Operators used the exact same built-in commands (`net user ... /add` and `net localgroup administrators ... /add`) to create a temporary local administrator account (`vmadmin`) for persistence during their operations, before deleting it afterward to cover their tracks, highlighting why real time SIEM logging is critical.
 - **Account Masquerading ([CISA Alert TA18-074A](https://www.cisa.gov/news-events/alerts/2018/03/15/russian-government-cyber-activity-targeting-energy-and-other-critical-infrastructure-sectors)):** Threat actors created a local administrator account named `MS_BACKUP` to blend in with legitimate backup services, mirroring the `svc_backup` naming technique used in this scenario.
 
 * **LOLBAS Analysis (`cmd.exe`):** Following the **Sysmon Event ID 1** chain where `services.exe` spawned `cmd.exe` to run the temporary `.bat` script, I checked `cmd.exe` in
