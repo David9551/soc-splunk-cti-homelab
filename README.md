@@ -171,4 +171,5 @@ Once this alert triggers in a live SOC environment, the analyst executes four im
 
 Rather than treating subsequent scenarios in isolation, future modules will extend this SMB compromise into a single continuous **attack kill chain**:
 - **Scenario 3 (Execution):** Detecting suspicious post-exploitation PowerShell activity via Sysmon `Event ID 1`.
-- **Scenario 4 (Internal Network Discovery):** Detecting post-compromise internal port scanning (`T1046`) and lateral movement reconnaissance via firewall-level correlation.  
+- **Scenario 4 (Internal Network Discovery):** Detecting post-compromise internal port scanning (`T1046`) and lateral movement reconnaissance via firewall-level correlation.
+- **Scenario 5 (Anti-Forensics):** Detecting log clearing / evidence removal attempts (`T1070`) following privilege escalation.
