@@ -1,0 +1,5 @@
+index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<EventID>1</EventID>"
+| rex field=_raw "Name='Image'>(?<Image>[^<]+)</Data>"
+| rex field=_raw "Name='CommandLine'>(?<CommandLine>[^<]+)</Data>"
+| where match(Image, "(?i)powershell\.exe") AND match(CommandLine, "(?i)-enc")
+| table _time, host, Image, CommandLine
