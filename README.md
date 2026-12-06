@@ -199,6 +199,7 @@ While this technique can evade basic, keyword-based antivirus detection, it does
 Building a clean detection rule for Sysmon in this lab required solving two telemetry challenges:
 - **Sourcetype & XML Parsing:** Searching `EventCode=1` initially matched unrelated Windows `System` logs, and `XmlWinEventLog` Sysmon events do not auto extract fields like `Image` or `CommandLine`, requiring explicit filtering on `XmlWinEventLog:Microsoft-Windows-Sysmon/Operational` and dynamic extraction via `rex field=_raw`.
 - **Reducing Wrapper Noise:** Searching for `"-enc"` as free text initially returned wrapper `cmd.exe` processes (from `smbexec` writing temporary `.bat` files and `ParentCommandLine`). Filtering `Image` with a case-insensitive regex for `powershell.exe` eliminated those false positives.
+
  The final generic rule alerts on any `powershell.exe` process launched with the `-enc` flag across any host:
 
 ```spl
@@ -208,6 +209,7 @@ index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<Ev
 | where match(Image, "(?i)powershell\.exe") AND match(CommandLine, "(?i)-enc")
 | table _time, host, Image, CommandLine
 ```
+<img src="screenshots/s3-04-detection-rule.png" alt="Splunk encoded PowerShell detection rule" width="100%">
 
 - **Detection Rule:** [detections/s3-powershell-encoded.spl](detections/s3-powershell-encoded.spl)
 
