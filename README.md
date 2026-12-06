@@ -170,17 +170,18 @@ After successfully creating the `svc_backup` backdoor account in **Scenario 2**,
 
 In real-world environments, antivirus and other security products often scan command-line arguments for suspicious keywords, such as `password` or known attack tool names. To evade this, an adversary **encodes** the command in Base64 so it does not appear as plain, readable text, avoiding simple keyword based detection.
 
-I first connected to `Win10-1` as `svc_backup` via `impacket-smbexec`
-```bash
-impacket-smbexec WIN10-1/svc_backup:<password>@192.168.10.100
-```
-Then, as a demonstration, I encoded a basic `Get-Process` command (printing the first 5 running processes) and executed it remotely through the `svc_backup` account using `impacket-smbexec`:
+First, as a demonstration, I encoded a basic `Get-Process` command (printing the first 5 running processes) and executed it remotely through the `svc_backup` account using `impacket-smbexec`:
 
 ```bash
 echo -n 'Get-Process | Select-Object -First 5' | iconv -t UTF-16LE | base64 -w 0
 ```
 
 ![Encoding the command to Base64 on Kali](screenshots/s3-01-kali-encode-command.jfif)
+
+```bash
+impacket-smbexec WIN10-1/svc_backup:<password>@192.168.10.100
+```
+Then, I connected to `Win10-1` as `svc_backup` via `impacket-smbexec` and launched the encoded command.
 
 ```powershell
 powershell -enc RwBlAHQALQBQAHIAbwBjAGUAcwBzACAAfAAgAFMAZQBsAGUAYwB0AC0ATwBiAGoAZQBjAHQAIAAtAEYAaQByAHMAdAAgADUA
