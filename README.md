@@ -151,8 +151,9 @@ While researching real-world TTPs, I found two CISA advisories documenting the e
 - **Account Masquerading ([CISA Alert TA18-074A](https://www.cisa.gov/news-events/alerts/2018/03/15/russian-government-cyber-activity-targeting-energy-and-other-critical-infrastructure-sectors)):** Threat actors created a local administrator account named `MS_BACKUP` to blend in with legitimate backup services, mirroring the `svc_backup` naming technique used in this scenario.
 
 * **LOLBAS Analysis (`cmd.exe`):** Following the **Sysmon Event ID 1** chain where `services.exe` spawned `cmd.exe` to run the temporary `.bat` script, I checked `cmd.exe` in
-**[LOLBAS](https://lolbas-project.github.io/lolbas/Binaries/Cmd/))** (a catalog of legitimate Windows binaries abused in Living-off-the-Land attacks). This confirmed its abuse as a **[Windows Command Shell (`T1059.003`)])[https://mitre.org](https://attack.mitre.org/techniques/T1059/003/))** to run scripts without dropping malware, which should be mitigated via
- **[Execution Prevention (`M1038`)](https://attack.mitre.org/mitigations/M1038/))** (AppLocker/WDAC).
+**[LOLBAS](https://lolbas-project.github.io/lolbas/Binaries/Cmd/)** (a catalog of legitimate Windows binaries abused in Living-off-the-Land attacks). This confirmed its abuse as a
+**[Windows Command Shell (`T1059.003`)])[https://mitre.org](https://attack.mitre.org/techniques/T1059/003/))** to run scripts without dropping malware, which should be mitigated via
+**[Execution Prevention (`M1038`)](https://attack.mitre.org/mitigations/M1038/)** (AppLocker/WDAC).
 
 ### Incident Response & Containment
 
