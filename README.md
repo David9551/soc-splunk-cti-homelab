@@ -168,9 +168,13 @@ Once this alert triggers in a live SOC environment, the analyst executes four im
 
 After successfully creating the `svc_backup` backdoor account in **Scenario 2**, I wanted to test whether PowerShell commands could be executed without being flagged by security tools.
 
-In real-world environments, antivirus and other security products often scan command-line arguments for suspicious keywords, such as `password` or known attack tool names. To evade this, an adversary **encodes** the command in Base64 so it does not appear as plain, readable text - avoiding simple keyword-based detection.
+In real-world environments, antivirus and other security products often scan command-line arguments for suspicious keywords, such as `password` or known attack tool names. To evade this, an adversary **encodes** the command in Base64 so it does not appear as plain, readable text, avoiding simple keyword based detection.
 
-As a demonstration, I encoded a basic `Get-Process` command (printing the first 5 running processes) and executed it remotely through the `svc_backup` account using `impacket-smbexec`:
+I first connected to `Win10-1` as `svc_backup` via `impacket-smbexec`
+```bash
+impacket-smbexec WIN10-1/svc_backup:<password>@192.168.10.100
+```
+Then, as a demonstration, I encoded a basic `Get-Process` command (printing the first 5 running processes) and executed it remotely through the `svc_backup` account using `impacket-smbexec`:
 
 ```bash
 echo -n 'Get-Process | Select-Object -First 5' | iconv -t UTF-16LE | base64 -w 0
