@@ -178,10 +178,11 @@ echo -n 'Get-Process | Select-Object -First 5' | iconv -t UTF-16LE | base64 -w 0
 
 ![Encoding the command to Base64 on Kali](screenshots/s3-01-kali-encode-command.jfif)
 
+Then, I connected to `Win10-1` as `svc_backup` via `impacket-smbexec` and launched the encoded command.
+
 ```bash
 impacket-smbexec WIN10-1/svc_backup:<password>@192.168.10.100
 ```
-Then, I connected to `Win10-1` as `svc_backup` via `impacket-smbexec` and launched the encoded command.
 
 ```powershell
 powershell -enc RwBlAHQALQBQAHIAbwBjAGUAcwBzACAAfAAgAFMAZQBsAGUAYwB0AC0ATwBiAGoAZQBjAHQAIAAtAEYAaQByAHMAdAAgADUA
