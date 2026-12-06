@@ -222,7 +222,7 @@ index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<Ev
     - **Mitigations:** `M1049` (AMSI inspection) and `M1040` (Behavior Prevention on Endpoint — enable ASR rules to block obfuscated scripts).
 
 ### OSINT & CTI Context
-Active since 2021, **Medusa Group** ([MITRE G1051](https://attack.mitre.org/groups/G1051/) conducts double-extortion ransomware attacks and relies heavily on Living-off-the-Land (LOTL) techniques. According to CISA's investigation,[CISA AA25-071A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a)) Medusa operators evade detection by executing Base64-encoded PowerShell payloads using the exact same `-enc` flag simulated in this scenario:
+Active since 2021, **Medusa Group** ([MITRE G1051](https://attack.mitre.org/groups/G1051/) conducts double-extortion ransomware attacks and relies heavily on Living-off-the-Land (LOTL) techniques. According to [CISA AA25-071A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a)) investigation, Medusa operators evade detection by executing Base64-encoded PowerShell payloads using the exact same `-enc` flag simulated in this scenario:
 
 ```powershell
 powershell -exec bypass -enc <base64 encrypted command string>
