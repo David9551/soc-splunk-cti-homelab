@@ -273,7 +273,7 @@ index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<Ev
 <img src="screenshots/s4-02-splunk-network-hunt.png" alt="Splunk hunt showing Sysmon EventID 3 outbound scan connections" width="100%">
 
 ### Detection Engineering
-To turn the hunt query into a generic detection rule, I removed the `host="win10-1"` filter so it applies across all endpoints, grouped events into 5 minute windows (`bin _time span=5m`), and alerted when any process connects to 5 or more distinct ports (`unique_ports >= 5`).
+To turn the hunt query into a generic detection rule, I removed the `host="win10-1"` filter so it applies across all endpoints, grouped events into 5-minute windows (`bin _time span=5m`), and alerted when any process connects to 5 or more distinct ports (`unique_ports >= 5`).
 
 - **Telemetry Limitation:** `Sysmon EventID 3` logs successful connections only; in production, pairing this with Windows Firewall or NDR logs is needed to catch failed scans against closed ports.
 
@@ -286,10 +286,10 @@ index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<Ev
 | stats dc(DestinationPort) as unique_ports, dc(DestinationIp) as unique_ips, values(DestinationPort) as ports, values(DestinationIp) as targets by host, Image, _time
 | where unique_ports >= 5
 ```
-- **Detection Rule:** [detections/s4-internal-port-scan.spl](detections/s4-internal-port-scan.spl)
-- 
+
 <img src="screenshots/s4-03-splunk-detection-rule.png" alt="Splunk internal port scan detection rule" width="100%">
 
+- **Detection Rule:** [detections/s4-internal-port-scan.spl](detections/s4-internal-port-scan.spl)
 
 
 
