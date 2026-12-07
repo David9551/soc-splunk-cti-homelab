@@ -1,5 +1,9 @@
+``` Title: Obfuscated PowerShell Execution ```
+``` MITRE: T1059.001, T1027.010 | Severity: High ```
+``` Response: Decode Base64 payload, inspect parent process, and isolate host if malicious ```
+
 index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<EventID>1</EventID>"
 | rex field=_raw "Name='Image'>(?<Image>[^<]+)</Data>"
 | rex field=_raw "Name='CommandLine'>(?<CommandLine>[^<]+)</Data>"
-| where match(Image, "(?i)powershell\.exe") AND match(CommandLine, "(?i)-e\w*")
+| where match(Image, "(?i)powershell\.exe") AND match(CommandLine, "(?i)\s-(e|en\w*)\s")
 | table _time, host, Image, CommandLine
