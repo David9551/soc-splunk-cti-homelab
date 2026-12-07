@@ -202,6 +202,7 @@ While this technique can evade basic, keyword-based antivirus detection, it does
 Building a clean detection rule for Sysmon in this lab required solving two telemetry challenges:
 - **Sourcetype & XML Parsing:** Searching `EventCode=1` initially matched unrelated Windows `System` logs, and `XmlWinEventLog` Sysmon events do not auto extract fields like `Image` or `CommandLine`, requiring explicit filtering on `XmlWinEventLog:Microsoft-Windows-Sysmon/Operational` and dynamic extraction via `rex field=_raw`.
 - **Reducing Wrapper Noise:** Searching for `"-enc"` as free text initially returned wrapper `cmd.exe` processes (from `smbexec` writing temporary `.bat` files and `ParentCommandLine`). Filtering `Image` with a case-insensitive regex for `powershell.exe` eliminated those false positives.
+- **Tuning Flag Abbreviations:** `-e\w*` triggered false positives on `-ExecutionPolicy` (`dc-1`). Narrowing to `(?i)\s-(e|en\w*)\s` removes that noise, which is crucial in production, where GPOs run `-ExecutionPolicy` constantly and cause alert fatigue.
 
  The final generic rule alerts on any `powershell.exe` process launched with the `-enc` flag across any host:
 
@@ -209,7 +210,7 @@ Building a clean detection rule for Sysmon in this lab required solving two tele
 index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<EventID>1</EventID>"
 | rex field=_raw "Name='Image'>(?<Image>[^<]+)</Data>"
 | rex field=_raw "Name='CommandLine'>(?<CommandLine>[^<]+)</Data>"
-| where match(Image, "(?i)powershell\.exe") AND match(CommandLine, "(?i)-enc")
+| where match(Image, "(?i)powershell\.exe") AND match(CommandLine, "(?i)\s-(e|en\w*)\s")
 | table _time, host, Image, CommandLine
 ```
 <img src="screenshots/s3-04-splunk-detection-rule.png" alt="Splunk encoded PowerShell detection rule" width="100%">
