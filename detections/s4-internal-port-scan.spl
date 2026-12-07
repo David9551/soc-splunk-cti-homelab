@@ -1,0 +1,11 @@
+``` Title: Internal Network Port Scanning ```
+``` MITRE: T1046 | Severity: Medium ```
+``` Response: Identify scanning process and user, verify if authorized admin activity, and isolate host if malicious ```
+
+index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<EventID>3</EventID>"
+| rex field=_raw "Name='Image'>(?<Image>[^<]+)</Data>"
+| rex field=_raw "Name='DestinationIp'>(?<DestinationIp>[^<]+)</Data>"
+| rex field=_raw "Name='DestinationPort'>(?<DestinationPort>[^<]+)</Data>"
+| bin _time span=5m
+| stats dc(DestinationPort) as unique_ports, dc(DestinationIp) as unique_ips, values(DestinationPort) as ports, values(DestinationIp) as targets by host, Image, _time
+| where unique_ports >= 5
