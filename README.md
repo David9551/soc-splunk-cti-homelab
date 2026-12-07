@@ -294,14 +294,13 @@ index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<Ev
 
 ### MITRE ATT&CK Mapping
 This scenario covers two MITRE ATT&CK techniques:
-- **Discovery - [T1046 (Network Service Discovery)](https://mitre.org):** Executed a PowerShell port scan from the compromised `Win10-1` host against internal servers (`dc-1` and `Win10-2`) to identify open ports and active services for potential lateral movement.
-    - **Mitigations:** [`M1030`](https://mitre.org) (Network Segmentation - isolate workstations from critical servers like Domain Controllers to prevent lateral discovery) and [`M1031`](https://mitre.org) (Network Intrusion Prevention - deploy NDR/IPS to detect and block internal port scanning).
-- **Execution - [T1059.001 (Command and Scripting Interpreter: PowerShell)](https://mitre.org):** Abused native `powershell.exe` (`System.Net.Sockets.TcpClient`) to perform Living-off-the-Land network reconnaissance without dropping external scanning tools like Nmap onto disk.
-    - **Mitigations:** [`M1038`](https://mitre.org) (Execution Prevention - enforce AppLocker/WDAC and Constrained Language Mode to block unauthorized PowerShell script execution and .NET socket instantiation).
-
+- **Discovery - [T1046 (Network Service Discovery)](https://attack.mitre.org/techniques/T1046/):** Executed a PowerShell port scan from the compromised `Win10-1` host against internal servers (`dc-1` and `Win10-2`) to identify open ports and active services for potential lateral movement.
+  - **Mitigations:** [`M1030`](https://attack.mitre.org/mitigations/M1030/) (Network Segmentation - isolate workstations from critical servers like Domain Controllers to prevent lateral discovery) and [`M1031`](https://attack.mitre.org/mitigations/M1031/) (Network Intrusion Prevention - deploy NDR/IPS to detect and block internal port scanning).
+- **Execution - [T1059.001 (Command and Scripting Interpreter: PowerShell)](https://attack.mitre.org/techniques/T1059/001/):** Abused native `powershell.exe` (`System.Net.Sockets.TcpClient`) to perform Living-off-the-Land network reconnaissance without dropping external scanning tools like Nmap onto disk.
+  - **Mitigations:** [`M1038`](https://attack.mitre.org/mitigations/M1038/) (Execution Prevention - enforce AppLocker/WDAC and Constrained Language Mode to block unauthorized PowerShell script execution and .NET socket instantiation).
 
 ### OSINT & CTI Context
-- **State-Sponsored Espionage - NIMBUS MANTICORE ([MITRE G1059](https://mitre.org)):** An Iran-nexus, IRGC-affiliated cyber espionage threat group targeting aerospace, defense, and telecom sectors globally, mostly in the Middle East. According to MITRE ATT&CK threat intelligence, NIMBUS MANTICORE utilizes custom PowerShell scripts to conduct ping and port scanning across victim internal subnets, mirroring the native Living-off-the-Land reconnaissance technique simulated in this scenario.
+- **State-Sponsored Espionage - NIMBUS MANTICORE ([MITRE G1059](https://attack.mitre.org/groups/G1059/)):** An Iran-nexus, IRGC-affiliated cyber espionage threat group targeting aerospace, defense, and telecom sectors globally, mostly in the Middle East. According to MITRE ATT&CK threat intelligence, NIMBUS MANTICORE utilizes custom PowerShell scripts to conduct ping and port scanning across victim internal subnets, mirroring the native Living-off-the-Land reconnaissance technique simulated in this scenario.
 
 ### Incident Response & Containment
 If this alert triggers in a live SOC environment, the analyst should execute four immediate containment and triage steps:
@@ -318,4 +317,5 @@ If this alert triggers in a live SOC environment, the analyst should execute fou
 ## Upcoming Scenarios (Kill Chain Continuation)
 
 Rather than treating subsequent scenarios in isolation, future modules will extend this SMB compromise into a single continuous **attack kill chain**:
-- **Scenario 5 (Anti-Forensics):** Detecting log clearing / evidence removal attempts (`T1070`) following privilege escalation.
+- **Scenario 5 (Active Directory Attack):** Targeting the discovered Domain Controller (`dc-1`) to escalate privileges across the domain.
+- **Scenario 6 (Anti-Forensics):** Detecting log clearing and evidence removal attempts at the end of the intrusion.
