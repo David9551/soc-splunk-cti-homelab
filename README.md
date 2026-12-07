@@ -303,7 +303,12 @@ This scenario covers two MITRE ATT&CK techniques:
 ### OSINT & CTI Context
 - **State-Sponsored Espionage - NIMBUS MANTICORE ([MITRE G1059](https://mitre.org)):** An Iran-nexus, IRGC-affiliated cyber espionage threat group targeting aerospace, defense, and telecom sectors globally, mostly in the Middle East. According to MITRE ATT&CK threat intelligence, NIMBUS MANTICORE utilizes custom PowerShell scripts to conduct ping and port scanning across victim internal subnets, mirroring the native Living-off-the-Land reconnaissance technique simulated in this scenario.
 
-
+### Incident Response & Containment
+If this alert triggers in a live SOC environment, the analyst shoud execute four immediate containment and triage steps:
+1. **Endpoint Isolation:** Isolate `Win10-1` from the network immediately to prevent the adversary from exploiting discovered services or moving laterally toward `dc-1` and `Win10-2`.
+2. **Account Containment (Disable Before Deletion):** Disable the compromised `svc_backup` account to cut off active access while preserving its SID and audit trail for forensic investigation; delete the account only after the investigation concludes.
+3. **Process & Command Line Triage:** Inspect Sysmon process creation logs (`Event ID 1`) around the scan timestamp to trace the parent process (`services.exe -> cmd.exe -> powershell.exe`) and check for follow-up payloads.
+4. **Target Scope Check:** Review authentication (`Event ID 4624` / `4625`) and Sysmon logs on the scanned targets (`dc-1` and `Win10-2`) to verify whether the attacker attempted to connect to any of the discovered open ports.
 
 
 
