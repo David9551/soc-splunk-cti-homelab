@@ -244,6 +244,15 @@ If this alert triggers in a production environment, an analyst should follow the
 3. **Eradication & Scope Check:** Terminate any unauthorized child processes, hunt across other endpoints in Splunk for activity from the same source IP or `svc_backup`, and delete the backdoor account once investigation is complete.
 4. **Hardening (Prevention):** Enable **PowerShell Script Block Logging (`Event ID 4104`)**, keep **AMSI** and **ASR rules** active to block obfuscated scripts, enforce **Constrained Language Mode**, and apply network segmentation with MFA for administrative access.
 
+## Scenario 4: Internal Network Discovery (T1046)
+
+After establishing persistence via the `svc_backup` account (Scenario 2), the adversary connected remotely from Kali using `impacket-smbexec` and ran a native PowerShell port scan (avoiding external tools like Nmap) to enumerate open services on `dc-1` (`192.168.10.10`) and `Win10-2` (`192.168.10.101`):
+
+<img src="screenshots/s4-01-kali-internal-scan.png" alt="Internal PowerShell port scan from Kali via smbexec" width="100%">
+
+
+
+
 
 
 ## Upcoming Scenarios (Kill Chain Continuation)
