@@ -2,6 +2,7 @@
 
 This project documents a home-built Security Operations Center (SOC) and Cyber Threat Intelligence (CTI) lab designed to simulate real-world attacks, collect endpoint telemetry in Splunk, map adversary behavior to MITRE ATT&CK, and contextualize findings with open-source threat intelligence.
 
+
 ## Lab Architecture
 
 The environment runs on VMware Workstation inside an isolated host-only network (`VMnet3`, `192.168.10.0/24`) with NAT disabled on active machines to prevent unintended traffic or background OS updates. Windows Security, System, and Sysmon logs are forwarded from the target endpoints to the Splunk server for centralized detection and analysis.
@@ -258,6 +259,11 @@ powershell -c "foreach($ip in '192.168.10.10','192.168.10.101'){foreach($p in 88
 ```
 
 <img src="screenshots/s4-01-kali-internal-scan.png" alt="Internal PowerShell port scan from Kali via smbexec" width="100%">
+
+After running the scan, I checked Splunk on `Win10-2` for `Sysmon EventID 3` events from `win10-1` and extracted `Image`, `DestinationIp`, and `DestinationPort`, exposing all 7 outbound connections from `powershell.exe` to `dc-1` and `Win10-2`:
+
+<img src="screenshots/s4-02-splunk-network-hunt.png" alt="Splunk hunt showing Sysmon EventID 3 outbound scan connections" width="100%">
+
 
 
 
