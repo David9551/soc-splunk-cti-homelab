@@ -311,7 +311,7 @@ If this alert triggers in a live SOC environment, the analyst should execute fou
 4. **Target Scope Check:** Review authentication (`Event ID 4624` / `4625`) and Sysmon logs on the scanned targets (`dc-1` and `Win10-2`) to verify whether the attacker attempted to connect to any of the discovered open ports.
 
 
-## Scenario 5 - Active Directory Kerberoasting Attack:
+## Scenario 5: AD Kerberoasting Attack
 
 - **Lab Setup:** Since a clean AD lab has no built in service accounts (accounts used to run services like SQL and registered with an SPN in AD), I created `svc_sql` (`MSSQLSvc/dc-1.kernel.com:1433`) as the target, `it_user` as a standard domain user, and confirmed `dc-1` forwards `EventCode=4769` logs to Splunk.
 
@@ -356,9 +356,11 @@ index=main source="WinEventLog:Security" EventCode=4769 Ticket_Encryption_Type="
 - **Cybercrime & Ransomware - Wizard Spider ([MITRE G0102](https://attack.mitre.org/groups/G0102/)):** A Famous Russian cybercrime group. According to MITRE ATT&CK, it uses [Rubeus](https://attack.mitre.org/software/S1071/) and `Invoke-Kerberoast` to execute [Kerberoasting (T1558.003)](https://attack.mitre.org/techniques/T1558/003/) for credential theft and privilege escalation, mirroring the service account attack vector simulated in this scenario.
 
 ### Incident Response & Containment
-If this alert triggers in a live SOC environment, the analyst should execute couple immediate containment and triage steps:
-disable the account the command was run from,
-
+If this alert pops up in a real SOC, heres how an analyst should contain and triage it:
+1. **Compromised User Containment:** Disable the requesting domain account (`it_user`) immediately to cut off Active Directory enumeration and block further TGS requests.
+2. **Service Account Containment:** Disable the targeted `svc_sql` account immediately to prevent the attacker from authenticating with a cracked ticket.
+3. **Source Host Isolation:** Identify and isolate the source IP (`192.168.10.50`) or compromised workstation from the network to prevent further reconnaissance or lateral movement.
+4. **Target Scope Check:** Review logon (`Event ID 4624` / `4625`) and special privilege (`Event ID 4672`) logs on `dc-1` and other servers to verify whether `svc_sql` was used to authenticate after the ticket request.
 
 
 
@@ -366,5 +368,4 @@ disable the account the command was run from,
 ## Upcoming Scenarios (Kill Chain Continuation)
 
 Rather than treating subsequent scenarios in isolation, future modules will extend this SMB compromise into a single continuous **attack kill chain**:
-- **Scenario 5 (Active Directory Attack):** Targeting the discovered Domain Controller (`dc-1`) to escalate privileges across the domain.
 - **Scenario 6 (Anti-Forensics):** Detecting log clearing and evidence removal attempts at the end of the intrusion.
