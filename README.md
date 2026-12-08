@@ -353,7 +353,7 @@ index=main source="WinEventLog:Security" EventCode=4769 Ticket_Encryption_Type="
     
 
 ### OSINT & CTI Context
-- **Cybercrime & Ransomware - Wizard Spider ([MITRE G0102](https://attack.mitre.org/groups/G0102/)):** A Famous Russian cybercrime group. According to MITRE ATT&CK, it uses [Rubeus](https://attack.mitre.org/software/S1071/) and `Invoke-Kerberoast` to execute [Kerberoasting (T1558.003)](https://attack.mitre.org/techniques/T1558/003/) for credential theft and privilege escalation, mirroring the service account attack vector simulated in this scenario.
+- **Cybercrime & Ransomware - Wizard Spider ([MITRE G0102](https://attack.mitre.org/groups/G0102/)):** A famous russian cybercrime group. According to MITRE ATT&CK, it uses [Rubeus](https://attack.mitre.org/software/S1071/) and `Invoke-Kerberoast` to execute [Kerberoasting (T1558.003)](https://attack.mitre.org/techniques/T1558/003/) for credential theft and privilege escalation, mirroring the service account attack vector simulated in this scenario.
 
 ### Incident Response & Containment
 If this alert pops up in a real SOC, heres how an analyst should contain and triage it:
