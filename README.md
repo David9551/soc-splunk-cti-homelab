@@ -316,7 +316,41 @@ If this alert triggers in a live SOC environment, the analyst should execute fou
 - **Lab Setup:** Since a clean AD lab has no built in service accounts (accounts used to run services like SQL and registered with an SPN in AD), I created `svc_sql` (`MSSQLSvc/dc-1.kernel.com:1433`) as the target, `it_user` as a standard domain user, and confirmed `dc-1` forwards `EventCode=4769` logs to Splunk.
 
 ### Action & Detection
+Using the compromised `it_user` domain account, the attacker ran `impacket-GetUserSPNs` from Kali against `dc-1` (`192.168.10.10`) to enumerate SPNs and request an RC4-encrypted TGS ticket for `svc_sql`:
 
+```bash
+impacket-GetUserSPNs '[kernel.com/it_user](https://kernel.com/it_user):<password>' -dc-ip 192.168.10.10 -request
+```
+
+<img src="screenshots/s5-01-kali-kerberoasting.png" alt="Kerberoasting attack from Kali extracting svc_sql TGS ticket" width="100%">
+
+Next, I checked `EventCode=4769` from `dc-1` in Splunk and found the request log showing `it_user@KERNEL.COM`, the target service `svc_sql`, Kali's IP (`192.168.10.50`), and the weak `0x17` (RC4) encryption:
+
+```spl
+index=main host="dc-1" EventCode=4769
+```
+
+<img src="screenshots/s5-02-splunk-kerberoasting-hunt.png" alt="Splunk Event ID 4769 showing RC4 Kerberoasting request" width="100%">
+
+### Detection Engineering
+Based on that log, I built a rule to catch Kerberoasting across the domain. It flags `EventCode=4769` requests using weak RC4 encryption (`0x17`) instead of AES, while excluding `krbtgt` and machine accounts (`*$`) to avoid normal AD noise:
+
+```spl
+index=main source="WinEventLog:Security" EventCode=4769 Ticket_Encryption_Type="0x17" Service_Name!="krbtgt" Service_Name!="*$"
+| table _time, host, Account_Name, Service_Name, Client_Address, Ticket_Encryption_Type
+```
+
+<img src="screenshots/s5-03-splunk-detection-rule.png" alt="Splunk Kerberoasting detection rule" width="100%">
+
+- **Detection Rule:** [detections/s5-kerberoasting.spl](detections/s5-kerberoasting.spl)
+
+### MITRE ATT&CK Mapping
+- **Credential Access - [T1558.003 (Steal or Forge Kerberos Tickets: Kerberoasting)](https://attack.mitre.org/techniques/T1558/003/):** Used `impacket-GetUserSPNs` from Kali as `it_user` to request an RC4-encrypted (`0x17`) TGS ticket for the `svc_sql` SPN (`MSSQLSvc/dc-1.kernel.com:1433`) for offline cracking.
+  - **Mitigations:**
+  - [`M1041`](https://attack.mitre.org/mitigations/M1041/) (Encrypt Sensitive Information - enforce AES Kerberos encryption instead of RC4),
+  - [`M1027`](https://attack.mitre.org/mitigations/M1027/) (Password Policies - use 25+ character service account passwords or gMSA), and
+  - [`M1026`](https://attack.mitre.org/mitigations/M1026/) (Privileged Account Management - limit service accounts to least privilege).
+    
 
 
 
