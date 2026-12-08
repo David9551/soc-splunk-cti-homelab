@@ -352,9 +352,12 @@ index=main source="WinEventLog:Security" EventCode=4769 Ticket_Encryption_Type="
   - [`M1026`](https://attack.mitre.org/mitigations/M1026/) - Privileged Account Management - limit service accounts to least/minimal privileges, including membership in privileged groups.
     
 
+### OSINT & CTI Context
+- **Cybercrime & Ransomware - Wizard Spider ([MITRE G0102](https://attack.mitre.org/groups/G0102/)):** A Famous Russian cybercrime group. According to MITRE ATT&CK, it uses [Rubeus](https://attack.mitre.org/software/S1071/) and `Invoke-Kerberoast` to execute [Kerberoasting (T1558.003)](https://attack.mitre.org/techniques/T1558/003/) for credential theft and privilege escalation, mirroring the service account attack vector simulated in this scenario.
 
-
-
+### Incident Response & Containment
+If this alert triggers in a live SOC environment, the analyst should execute couple immediate containment and triage steps:
+disable the account the command was run from,
 
 
 
