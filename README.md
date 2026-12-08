@@ -347,9 +347,9 @@ index=main source="WinEventLog:Security" EventCode=4769 Ticket_Encryption_Type="
 ### MITRE ATT&CK Mapping
 - **Credential Access - [T1558.003 (Steal or Forge Kerberos Tickets: Kerberoasting)](https://attack.mitre.org/techniques/T1558/003/):** Used `impacket-GetUserSPNs` from Kali as `it_user` to request an RC4-encrypted (`0x17`) TGS ticket for the `svc_sql` SPN (`MSSQLSvc/dc-1.kernel.com:1433`) for offline cracking.
   - **Mitigations:**
-  - [`M1041`](https://attack.mitre.org/mitigations/M1041/) (Encrypt Sensitive Information - enforce AES Kerberos encryption instead of RC4),
-  - [`M1027`](https://attack.mitre.org/mitigations/M1027/) (Password Policies - use 25+ character service account passwords or gMSA), and
-  - [`M1026`](https://attack.mitre.org/mitigations/M1026/) (Privileged Account Management - limit service accounts to least privilege).
+  - [`M1041`](https://attack.mitre.org/mitigations/M1041/) - Encrypt Sensitive Information - enforce AES Kerberos encryption instead of RC4.
+  - [`M1027`](https://attack.mitre.org/mitigations/M1027/) - Enforce Password Policies - use 25+ character service account passwords or gMSA.
+  - [`M1026`](https://attack.mitre.org/mitigations/M1026/) - Privileged Account Management - limit service accounts to least/minimal privileges, including membership in privileged groups.
     
 
 
