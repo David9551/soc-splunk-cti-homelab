@@ -353,14 +353,14 @@ index=main source="WinEventLog:Security" EventCode=4769 Ticket_Encryption_Type="
     
 
 ### OSINT & CTI Context
-- **Cybercrime & Ransomware - Wizard Spider ([MITRE G0102](https://attack.mitre.org/groups/G0102/)):** A famous russian cybercrime group. According to MITRE ATT&CK, it uses [Rubeus](https://attack.mitre.org/software/S1071/) and `Invoke-Kerberoast` to execute [Kerberoasting (T1558.003)](https://attack.mitre.org/techniques/T1558/003/) for credential theft and privilege escalation, mirroring the service account attack vector simulated in this scenario.
+- **Cybercrime & Ransomware - Wizard Spider ([MITRE G0102](https://attack.mitre.org/groups/G0102/)):** A Russia-nexus cybercrime group behind TrickBot and Ryuk/Conti ransomware. According to MITRE ATT&CK, it uses [Rubeus](https://attack.mitre.org/software/S1071/) and `Invoke-Kerberoast` to execute [Kerberoasting (T1558.003)](https://attack.mitre.org/techniques/T1558/003/) for credential theft and privilege escalation, mirroring the service account attack vector simulated in this scenario.
 
 ### Incident Response & Containment
 If this alert pops up in a real SOC, heres how an analyst should contain and triage it:
 1. **Compromised User Containment:** Disable the requesting domain account (`it_user`) immediately to cut off Active Directory enumeration and block further TGS requests.
-2. **Service Account Containment:** Disable the targeted `svc_sql` account immediately to prevent the attacker from authenticating with a cracked ticket.
-3. **Source Host Isolation:** Identify and isolate the source IP (`192.168.10.50`) or compromised workstation from the network to prevent further reconnaissance or lateral movement.
-4. **Target Scope Check:** Review logon (`Event ID 4624` / `4625`) and special privilege (`Event ID 4672`) logs on `dc-1` and other servers to verify whether `svc_sql` was used to authenticate after the ticket request.
+2. **Service Account Containment:** Change `svc_sql`'s password to a strong 25+ character secret (or gMSA) instead of disabling it, invalidating cracked tickets without breaking production services.
+4. **Source Host Isolation:** Identify and isolate the source IP (`192.168.10.50`) or compromised workstation from the network to prevent further reconnaissance or lateral movement.
+5. **Target Scope Check:** Review logon (`Event ID 4624` / `4625`) and special privilege (`Event ID 4672`) logs on `dc-1` and other servers to verify whether `svc_sql` was used to authenticate after the ticket request.
 
 
 
