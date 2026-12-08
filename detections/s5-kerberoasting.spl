@@ -1,0 +1,6 @@
+``` Title: Kerberoasting Detection (RC4 TGS Request) ```
+``` MITRE: T1558.003 | Severity: High ```
+``` Response: Reset targeted service account password, verify requesting user activity, and isolate source host if unauthorized ```
+
+index=main source="WinEventLog:Security" EventCode=4769 Ticket_Encryption_Type="0x17" Service_Name!="krbtgt" Service_Name!="*$"
+| table _time, host, Account_Name, Service_Name, Client_Address, Ticket_Encryption_Type
