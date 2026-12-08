@@ -231,7 +231,7 @@ index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" "<Ev
 - **State-Sponsored Espionage - MuddyWater ([MITRE G0069](https://attack.mitre.org/groups/G0069/) /
   [CISA AA22-055A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-055a)):** Active since at least 2017-2018,and Operating under Iran's Ministry of Intelligence and Security (MOIS), MuddyWater obfuscates PowerShell scripts to hide C2 communications and uses Base64-encoded PowerShell commands (`T1140`).
 
-- **Ransomware - Medusa Group** ([MITRE G1051](https://attack.mitre.org/groups/G1051/) Active since 2021, conducts double extortion ransomware attacks and relies heavily on Living-off-the-Land (LOTL) techniques. According to the
+- **Ransomware - Medusa Group** ([MITRE G1051](https://attack.mitre.org/groups/G1051/)) Active since 2021, conducts double extortion ransomware attacks and relies heavily on Living-off-the-Land (LOTL) techniques. According to the
 [CISA AA25-071A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-071a) investigation, Medusa operators evade detection by executing Base64-encoded PowerShell payloads using the exact same `-enc` flag simulated in this scenario:
 
 ```powershell
