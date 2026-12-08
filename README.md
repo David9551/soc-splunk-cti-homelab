@@ -311,6 +311,17 @@ If this alert triggers in a live SOC environment, the analyst should execute fou
 4. **Target Scope Check:** Review authentication (`Event ID 4624` / `4625`) and Sysmon logs on the scanned targets (`dc-1` and `Win10-2`) to verify whether the attacker attempted to connect to any of the discovered open ports.
 
 
+## Scenario 5 - Active Directory Kerberoasting Attack:
+
+- **Lab Setup:** Since a clean AD lab has no built in service accounts (accounts used to run services like SQL and registered with an SPN in AD), I created `svc_sql` (`MSSQLSvc/dc-1.kernel.com:1433`) as the target, `it_user` as a standard domain user, and confirmed `dc-1` forwards `EventCode=4769` logs to Splunk.
+
+### Action & Detection
+
+
+
+
+
+
 
 
 
