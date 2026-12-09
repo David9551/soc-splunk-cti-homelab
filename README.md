@@ -247,6 +247,8 @@ If this alert triggers in a production environment, an analyst should follow the
 
 ## Scenario 4: Internal Network Discovery 
 
+### Action & Detection
+
 After establishing persistence via the `svc_backup` account (Scenario 2), the adversary connected remotely from Kali using `impacket-smbexec` and ran a native PowerShell port scan (avoiding external tools like Nmap) to enumerate open services on `dc-1` (`192.168.10.10`) and `Win10-2` (`192.168.10.101`):
 
 ```bash
@@ -364,7 +366,6 @@ If this alert pops up in a real SOC, heres how an analyst should contain and tri
 
 ## Scenario 6: Anti-Forensics - Event Log Clearing
 
-### Action & Detection
 ### Action & Detection
 If this were a real attack on the network, what would an attacker do right after finishing their job? Clear their tracks by wiping the event logs so analysts couldn't see what happened. But clearing the logs still triggers a new log clearing event (`1102` or `104`), but for the attacker, leaving one log clearing alert for the analysts is much better than exposing the entire attack trail.
 
