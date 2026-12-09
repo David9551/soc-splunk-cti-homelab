@@ -441,12 +441,29 @@ If this alert fires in a real SOC, here's how to contain and investigate it:
 
  | Scenario | Attack Technique | MITRE ATT&CK | Key Event IDs | Detection Rule |
  | :--- | :--- | :--- | :--- | :--- |
- | **1** | SMB Password Guessing | `T1110.001` | `4625` | [`s1-smb-bruteforce.spl`](detections/s1-smb-bruteforce.spl) |
+ | **1** | SMB Password Guessing | `T1110.001` | `4625`, `4624` | [`s1-smb-bruteforce.spl`](detections/s1-smb-bruteforce.spl) |
  | **2** | Local Admin Persistence | `T1136.001` | `4720`, `4732` | [`s2-local-admin-persistence.spl`](detections/s2-local-admin-persistence.spl) |
- | **3** | Obfuscated PowerShell | `T1059.001` | `Sysmon 1`, `4688` | [`s3-powershell-encoded.spl`](detections/s3-powershell-encoded.spl) |
+ | **3** | Obfuscated PowerShell | `T1059.001` | `Sysmon 1` | [`s3-powershell-encoded.spl`](detections/s3-powershell-encoded.spl) |
  | **4** | Internal Port Scan | `T1046` | `Sysmon 3` | [`s4-internal-port-scan.spl`](detections/s4-internal-port-scan.spl) |
  | **5** | Kerberoasting | `T1558.003` | `4769` (`0x17`) | [`s5-kerberoasting.spl`](detections/s5-kerberoasting.spl) |
-  | **6** | Clear Windows Event Logs | `T1685.005` | `1102`, `104` | [`s6-log-clearing.spl`](detections/s6-log-clearing.spl) |
+ | **6** | Clear Windows Event Logs | `T1685.005` | `1102`, `104` | [`s6-log-clearing.spl`](detections/s6-log-clearing.spl) |
+
+
+
+## Lessons Learned
+Building this lab from scratch taught me a few practical lessons about how real SOC work looks beyond just running tools:
+- **Enforce strong password policies & lockout rules (Scenario 1):** Weak passwords and missing account lockout policies are an easy entry point. Organizations must enforce strong, complex passwords across all users with zero exceptions.
+- **Harden OS policies & limit permissions (Scenario 2):** Leaving misconfigurations like disabled Remote UAC (`LocalAccountTokenFilterPolicy = 1`) and giving support accounts Local Admin rights makes lateral movement and privilege escalation effortless. Enforcing Least Privilege and proper OS hardening closes these gaps is critical!
+- **Tune alerts to avoid noise (Scenarios 3 & 4):** Catching Living-off-the-Land activity requires precise rules. Broad searches trigger too many false positives from normal admin tasks and browsers, so tuning queries is critical for a real SOC.
+- **Enforce strong Kerberos encryption & service account security (Scenario 5):** Allowing legacy RC4 encryption (`0x17`) on the Domain Controller and using weak passwords for SPN accounts leaves Active Directory exposed to Kerberoasting. Enforcing AES encryption and using long passwords or gMSAs is essential.
+- **Make sure every endpoint sends logs (Scenario 6):** Always verify that all endpoints are properly connected to Splunk so logs are stored centrally. If an attacker wipes local event logs, having them already forwarded to the SIEM is the only way to keep the evidence.
+- **Isolate first, investigate thoroughly (All Scenarios):** When a machine is compromised, the first move is to isolate it from the network immediately to stop lateral movement, and then dig deep into the logs to understand the full timeline and root cause.
+
+
+
+
+
+
 
 
 
