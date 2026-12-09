@@ -398,6 +398,31 @@ index=main host="win10-1" ((source="WinEventLog:Security" EventCode=1102) OR (so
 
 <img src="screenshots/s6-02-splunk-log-clear-hunt.png" alt="Splunk hunt showing Event ID 1102 and 104 log clearing events" width="100%">****
 
+### Detection Engineering
+Next, I built a rule that triggers an alert for any log clearing event across the entire network by removing the `host="win10-1"` filter and testing it over `All time` with zero false positives:
+
+```spl
+index=main ((source="WinEventLog:Security" EventCode=1102) OR (source="WinEventLog:System" EventCode=104))
+| table _time, host, source, EventCode, Message
+```
+
+<img src="screenshots/s6-03-splunk-detection-rule.png" alt="Splunk detection rule for Windows event log clearing" width="100%">
+
+- **Detection Rule:** [detections/s6-log-clearing.spl](detections/s6-log-clearing.spl)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## Upcoming Scenarios (Kill Chain Continuation)
 
