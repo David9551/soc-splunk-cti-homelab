@@ -319,7 +319,7 @@ If this alert triggers in a live SOC environment, the analyst should execute fou
 Using the compromised `it_user` domain account, the attacker ran `impacket-GetUserSPNs` from Kali against `dc-1` (`192.168.10.10`) to enumerate SPNs and request an RC4-encrypted TGS ticket for `svc_sql`:
 
 ```bash
-impacket-GetUserSPNs '[kernel.com/it_user](https://kernel.com/it_user):<password>' -dc-ip 192.168.10.10 -request
+impacket-GetUserSPNs 'kernel.com/it_user:<password>' -dc-ip 192.168.10.10 -request
 ```
 
 <img src="screenshots/s5-01-kali-kerberoasting.png" alt="Kerberoasting attack from Kali extracting svc_sql TGS ticket" width="100%">
