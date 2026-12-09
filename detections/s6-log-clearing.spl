@@ -1,5 +1,5 @@
 ``` Title: Windows Event Log Clearing ```
-``` MITRE: T1070.001 | Severity: High ```
+``` MITRE: T1685.005 | Severity: High ```
 ``` Response: Isolate host immediately, preserve SIEM logs, and investigate prior activity ```
 
 index=main ((source="WinEventLog:Security" EventCode=1102) OR (source="WinEventLog:System" EventCode=104))
