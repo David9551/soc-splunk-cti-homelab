@@ -437,16 +437,15 @@ If this alert fires in a real SOC, here's how to contain and investigate it:
 - **Pivot to Splunk:** Since local logs on `Win10-1` are gone, check the centralized logs already sent to `Win10-2` right before the wipe timestamp to see what the attacker did.
 - **Prevent it next time:** Remove unnecessary Local Admin rights from service accounts (`M1022`) and keep real-time Splunk forwarding enabled (`M1029`).
 
- ## Detection Coverage Matrix
+  ## Detection Coverage Matrix
 
-| Scenario | Attack Technique | MITRE ATT&CK | Key Event IDs | Detection Rule |
-| :--- | :--- | :--- | :--- | :--- |
-| **1** | SMB Password Guessing | `T1110.001` | `4625` | [`s1-smb-bruteforce.spl`](detections/s1-smb-bruteforce.spl) |
-| **2** | Local Admin Persistence | `T1136.001` | `4720`, `4732` | [`s2-local-admin-persistence.spl`](detections/s2-local-admin-persistence.spl) |
-| **3** | Obfuscated PowerShell | `T1059.001` | `Sysmon 1`, `4688` | [`s3-powershell-encoded.spl`](detections/s3-powershell-encoded.spl) |
-| **4** | Internal Port Scan | `T1046` | `Sysmon 3` | [`s4-internal-port-scan.spl`](detections/s4-internal-port-scan.spl) |
-| **5** | Kerberoasting | `T1558.003` | `4769` (`0x17`) | [`s5-kerberoasting.spl`](detections/s5-kerberoasting.spl) |
-| **6** | Clear Windows Event Logs | `T1685.005` | `1102`, `104` | [`s6-log-clearing.spl`](detections/s6-log-clearing.spl) |
+  | Scenario | Attack Technique | MITRE ATT&CK | Key Event IDs | Detection Rule |
+  | :--- | :--- | :--- | :--- | :--- |
+  | **2** | Local Admin Persistence | `T1136.001` | `4720`, `4732` | [`s2-local-admin-persistence.spl`](detections/s2-local-admin-persistence.spl) |
+  | **3** | Obfuscated PowerShell | `T1059.001` | `Sysmon 1`, `4688` | [`s3-powershell-encoded.spl`](detections/s3-powershell-encoded.spl) |
+  | **4** | Internal Port Scan | `T1046` | `Sysmon 3` | [`s4-internal-port-scan.spl`](detections/s4-internal-port-scan.spl) |
+  | **5** | Kerberoasting | `T1558.003` | `4769` (`0x17`) | [`s5-kerberoasting.spl`](detections/s5-kerberoasting.spl) |
+  | **6** | Clear Windows Event Logs | `T1685.005` | `1102`, `104` | [`s6-log-clearing.spl`](detections/s6-log-clearing.spl) |
 
 
 
