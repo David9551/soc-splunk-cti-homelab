@@ -14,7 +14,8 @@ The environment runs on VMware Workstation inside an isolated host-only network 
 | **Kali** | Attacker Machine | `192.168.10.50` | Static `eth1` interface |
 | **dc-1** | Domain Controller | `192.168.10.10` | Paused after initial AD testing |
 
-```mermaid flowchart LR
+```mermaid
+ flowchart LR
     Kali["Kali (192.168.10.50)<br/>Attacker"] -->|Attacks & Scans| Win10_1["Win10-1 (192.168.10.100)<br/>Target Endpoint"]
     Kali -->|Kerberoasting| DC1["dc-1 (192.168.10.10)<br/>Domain Controller (kernel.com)"]
     Win10_1 -->|Port Scan| DC1
