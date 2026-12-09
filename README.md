@@ -410,20 +410,21 @@ index=main ((source="WinEventLog:Security" EventCode=1102) OR (source="WinEventL
 
 - **Detection Rule:** [detections/s6-log-clearing.spl](detections/s6-log-clearing.spl)
 
+### MITRE ATT&CK Mapping
+- **Defense Impairment - [T1685.005 (Disable or Modify Tools: Clear Windows Event Logs)](https://attack.mitre.org/techniques/T1685/005/):** Executed `wevtutil cl` via `svc_backup` on `Win10-1` to wipe the Security, System, and Application logs and erase the attack trail.
+  - **Mitigations:**
+  - [`M1029`](https://attack.mitre.org/mitigations/M1029/) - Remote Data Storage - forward logs in real time to a central SIEM like Splunk so local clearing cannot erase evidence.
+  - [`M1022`](https://attack.mitre.org/mitigations/M1022/) - Restrict File and Directory Permissions - lock down local event log files to prevent unauthorized tampering.
+
+### OSINT & CTI Context
+- **Cybercrime & Ransomware - FIN8 ([MITRE G0061](https://attack.mitre.org/groups/G0061/)) & BlackCat ([MITRE S1068](https://attack.mitre.org/software/S1068/)):** Active since 2016 and believed to be based in Eastern Europe, FIN8 shifted from POS theft to deploying ransomware like BlackCat (ALPHV). Per MITRE ATT&CK, FIN8 clears logs during post-compromise cleanup ([T1685.005](https://attack.mitre.org/techniques/T1685/005/)), and BlackCat clears Windows Event Logs via `wevtutil.exe` to hinder incident response.
+
+### Incident Response & Containment
+If this alert fires in a real SOC, here's how to contain and investigate it:
+- **Isolate `Win10-1` immediately:** Log clearing is a major red flag that often happens right before ransomware encryption or after lateral movement.
+- **Lock down `svc_backup`:** Disable the account behind the `1102` and `104` events and check the local Administrators group for any other suspicious accounts.
+- **Pivot to Splunk:** Since local logs on `Win10-1` are gone, check the centralized logs already sent to `Win10-2` right before the wipe timestamp to see what the attacker did.
+- **Prevent it next time:** Remove unnecessary Local Admin rights from service accounts (`M1022`) and keep real-time Splunk forwarding enabled (`M1029`).
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-## Upcoming Scenarios (Kill Chain Continuation)
-
-Rather than treating subsequent scenarios in isolation, future modules will extend this SMB compromise into a single continuous **attack kill chain**:
