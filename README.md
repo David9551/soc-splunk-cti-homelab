@@ -45,7 +45,7 @@ On the defensive side, each failed SMB attempt triggers Windows Security **Event
 index=* (EventCode=4625 OR EventCode=4624) "192.168.10.50" "helpdesk"
 | stats count by EventCode, host
 ```
-**Note:** `index=*` was used here for quick hunting, in real world scenarios it is better to use "index=main" to search only for Windows logs, so it would take less time and resources.
+**Note:** `index=*` was used here for quick hunting. In production, use a dedicated index (like `index=windows` or `index=endpoint`, depending on the organization) instead of `index=main` to save time and resources.
 
 <img src="screenshots/s1-04-splunk-stats.png" alt="Splunk 4625 and 4624 Stats" width="100%">
 
