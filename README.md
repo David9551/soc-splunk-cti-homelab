@@ -382,8 +382,21 @@ wevtutil cl Application
 
 <img src="screenshots/s6-01-kali-clear-logs.png" alt="Clearing Security, System, and Application event logs from Kali via smbexec" width="100%">
 
+After that, I moved to `Win10-2` to verify that `1102` and `WinEventLog:System` logs were arriving from `win10-1`:
 
+```spl
+index=main host="win10-1" (EventCode=1102 OR source="WinEventLog:System")
+| stats count by source, EventCode
+```
 
+Once confirmed, I pulled the cleared log events for `win10-1` into a table, showing all three deletions (`1102` for Security, `104` for System and Application):
+
+```spl
+index=main host="win10-1" ((source="WinEventLog:Security" EventCode=1102) OR (source="WinEventLog:System" EventCode=104))
+| table _time, host, source, EventCode, Message
+```
+
+<img src="screenshots/s6-02-splunk-log-clear-hunt.png" alt="Splunk hunt showing Event ID 1102 and 104 log clearing events" width="100%">****
 
 
 ## Upcoming Scenarios (Kill Chain Continuation)
