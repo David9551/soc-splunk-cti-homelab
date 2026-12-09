@@ -362,10 +362,30 @@ If this alert pops up in a real SOC, heres how an analyst should contain and tri
 4. **Source Host Isolation:** Identify and isolate the source IP (`192.168.10.50`) or compromised workstation from the network to prevent further reconnaissance or lateral movement.
 5. **Target Scope Check:** Review logon (`Event ID 4624` / `4625`) and special privilege (`Event ID 4672`) logs on `dc-1` and other servers to verify whether `svc_sql` was used to authenticate after the ticket request.
 
+## Scenario 6: Anti-Forensics - Event Log Clearing
+
+### Action & Detection
+### Action & Detection
+If this were a real attack on the network, what would an attacker do right after finishing their job? Clear their tracks by wiping the event logs so analysts couldn't see what happened. But clearing the logs still triggers a new log clearing event (`1102` or `104`), but for the attacker, leaving one log clearing alert for the analysts is much better than exposing the entire attack trail.
+
+Using `svc_backup` from Kali, the attacker connected to `Win10-1` and cleared all three logs:
+
+```bash
+impacket-smbexec WIN10-1/svc_backup:<password>@192.168.10.100
+```
+
+```cmd
+wevtutil cl Security
+wevtutil cl System
+wevtutil cl Application
+```
+
+<img src="screenshots/s6-01-kali-clear-logs.png" alt="Clearing Security, System, and Application event logs from Kali via smbexec" width="100%">
+
+
 
 
 
 ## Upcoming Scenarios (Kill Chain Continuation)
 
 Rather than treating subsequent scenarios in isolation, future modules will extend this SMB compromise into a single continuous **attack kill chain**:
-- **Scenario 6 (Anti-Forensics):** Detecting log clearing and evidence removal attempts at the end of the intrusion.
