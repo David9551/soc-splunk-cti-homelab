@@ -14,6 +14,14 @@ The environment runs on VMware Workstation inside an isolated host-only network 
 | **Kali** | Attacker Machine | `192.168.10.50` | Static `eth1` interface |
 | **dc-1** | Domain Controller | `192.168.10.10` | Paused after initial AD testing |
 
+flowchart LR
+    Kali["Kali (192.168.10.50)<br/>Attacker"] -->|Attacks & Scans| Win10_1["Win10-1 (192.168.10.100)<br/>Target Endpoint"]
+    Kali -->|Kerberoasting| DC1["dc-1 (192.168.10.10)<br/>Domain Controller (kernel.com)"]
+    Win10_1 -->|Port Scan| DC1
+    Win10_1 -->|Sysmon, Security & System Logs| Win10_2["Win10-2 (192.168.10.101)<br/>Splunk SIEM"]
+    DC1 -->|Security Logs| Win10_2
+
+
 ---
 
 ## Scenario 1: SMB Enumeration & Password Guessing
