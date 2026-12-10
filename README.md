@@ -10,9 +10,9 @@ The environment runs on VMware Workstation inside an isolated host-only network 
 | Hostname | Role | IP Address | Notes |
 | :--- | :--- | :--- | :--- |
 | **Win10-2** | Splunk Server | `192.168.10.101` | Log aggregation and SPL queries |
-| **Win10-1** | Target Endpoint | `192.168.10.100` | Monitored via local accounts |
+| **Win10-1** | Target Endpoint | `192.168.10.100` | Sysmon & Windows Event Logs forwarded |
 | **Kali** | Attacker Machine | `192.168.10.50` | Static `eth1` interface |
-| **dc-1** | Domain Controller | `192.168.10.10` | Paused after initial AD testing |
+| **dc-1** | Domain Controller | `192.168.10.10` | Active Directory (kernel.com) |
 
 ```mermaid
  flowchart LR
