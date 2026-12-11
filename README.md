@@ -465,7 +465,6 @@ Building this lab from scratch taught me a few practical lessons about how real 
 - **Isolate first, investigate thoroughly (All Scenarios):** When a machine is compromised, the first move is to isolate it from the network immediately to stop lateral movement, and then dig deep into the logs to understand the full timeline and root cause.
 
 ## Future Improvements
-- **Build a Splunk Dashboard:** Now that the detection rules are working and tuned, I want to create a simple visual dashboard to see all alerts, attacked hosts, and MITRE techniques in one screen.
 - **Separate Indexes & Add Network Logs:** Instead of sending everything to `index=main`, split logs into separate indexes for different machines and sources (like `index=windows` and `index=network`), and add Windows Firewall logs to catch failed port scans that Sysmon misses.
 - **Simulate Full AD Lateral Movement:** Keep `dc-1` running to test a realistic attack chain where an attacker compromises a normal workstation (`Win10-1`), steals credentials from it, and moves laterally to take over the Domain Controller.
 
