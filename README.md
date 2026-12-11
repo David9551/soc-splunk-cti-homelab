@@ -23,6 +23,11 @@ The environment runs on VMware Workstation inside an isolated host-only network 
     DC1 -->|Security Logs| Win10_2
 ```
 
+## SIEM Detection Dashboard
+
+Before you start reading the full scenarios, here's the Splunk dashboard showing the logs, Event IDs, and Sysmon events I captured using the rules I built in the `detections/` folder:
+
+<img src="screenshots/splunk-dashboard.png" alt="Splunk Detection Dashboard" width="100%">
 
 ---
 
