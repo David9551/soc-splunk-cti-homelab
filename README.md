@@ -1,6 +1,6 @@
 # SOC + OSINT + CTI Home Lab
 
-This project documents a home-built Security Operations Center (SOC) and Cyber Threat Intelligence (CTI) lab designed to simulate real-world attacks, collect endpoint telemetry in Splunk, map adversary behavior to MITRE ATT&CK and contextualize findings with open source threat intelligence.
+This project documents my home built Security Operations Center (SOC) and Cyber Threat Intelligence (CTI) lab designed to simulate real-world attacks, collect endpoint telemetry in Splunk, map adversary behavior to MITRE ATT&CK and contextualize findings with open source threat intelligence.
 
 
 ## Lab Architecture
